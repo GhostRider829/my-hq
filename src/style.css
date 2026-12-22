@@ -1,0 +1,82 @@
+/* HQ instrument panel. Loaded last: hairline panels, mono numerals and labels,
+   status dots, one amber signal. Tokens live in tokens.css. No glass, no gradients, no shadows.
+   Motion only on state changes, 120ms, and none under prefers-reduced-motion. */
+
+html { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+body { letter-spacing: 0; }
+.n { font-variant-numeric: tabular-nums; }
+
+/* ---- status dots: the one shape for state everywhere */
+.sdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+.sdot.run, .sdot.ok { background: var(--ok); }
+.sdot.wait { background: var(--sig); border-radius: 1px; transform: rotate(45deg) scale(.86); }
+.sdot.bad { background: var(--danger); }
+.sdot.idle { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
+.dot { width: 8px; height: 8px; }
+.dot.working { background: var(--ok); }
+.dot.needs { background: var(--sig); border-radius: 1px; transform: rotate(45deg) scale(.86); }
+
+/* ---- rail */
+.rail { background: var(--raised); border-right: 1px solid var(--line); gap: 2px; padding-top: var(--s-2); }
+.brand { font: 700 12px var(--font-mono); letter-spacing: .24em; color: var(--ink); margin: var(--s-2) 0 var(--s-2); padding-left: .24em; }
+.brand::after { content: ""; display: block; height: 2px; margin-top: 4px; background: var(--sig); }
+.nav, .nav-k { position: relative; width: 52px; min-height: 48px; border-radius: var(--r-card); color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; padding: 4px 0; transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); }
+.nav-k span { font: 500 9px var(--font-mono); letter-spacing: .04em; }
+.nav:hover, .nav-k:hover { background: var(--glass-2); color: var(--ink-2); }
+.nav.on { background: var(--glass-3); color: var(--ink); }
+.nav.on::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 2px; background: var(--ink); border-radius: 1px; }
+.nav-k { margin-bottom: var(--s-2); border: 1px solid var(--line); min-height: 48px; }
+.nav[data-live]::after { content: ""; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--raised); }
+.nav[data-live="wait"]::after { background: var(--sig); border-radius: 1px; transform: rotate(45deg); }
+.nav[data-live="bad"]::after { background: var(--danger); }
+
+/* ---- pane headers: size and weight carry the hierarchy */
+.fit-head h1, .us-head h1, .pj-head h1, .sys h1 { font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+.pj-k, .fit-k, .sys h2, .pop-h {
+  font: 500 10.5px var(--font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ---- panels: 1px hairline, flat, small radius */
+.fit-card, .pj-card, .modal-box, .pmenu, .pop, .card {
+  border: 1px solid var(--line); background: var(--raised);
+}
+.fit-card { border-radius: var(--r-panel); }
+.card { border-left: 3px solid var(--sig); }
+.modal { background: rgba(10,9,8,.6); }
+:root[data-theme="light"] .modal { background: rgba(29,27,24,.35); }
+
+/* ---- controls */
+.pill { background: transparent; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-card); padding: 5px 12px; font: 500 12px var(--font-ui); min-height: 30px; }
+.pill:hover { background: var(--glass-2); color: var(--ink); border-color: var(--glass-5); }
+.pill:active { background: var(--glass-3); }
+.pill.ghost { border-color: transparent; color: var(--ink-3); }
+.pill.primary, .pill.accent { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
+.pill.primary:hover, .pill.accent:hover { background: var(--ink-2); border-color: var(--ink-2); color: var(--ground); }
+.pill:disabled { opacity: .45; }
+.chip { border-radius: var(--r-chip); }
+:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+.sessions { background: var(--raised); border-right: 1px solid var(--line); }
+.sess { border-radius: var(--r-card); border-left: 2px solid transparent; }
+.sess.on { background: var(--glass-2); border-left-color: var(--ink); }
+.empty-k { font: 700 32px var(--font-mono); letter-spacing: .3em; color: var(--ink); padding-left: .3em; }
+.empty-k::after { content: ""; display: block; width: 48px; height: 3px; background: var(--sig); margin: 10px auto 0; }
+.md a { color: var(--info); }
+
+/* ---- motion: state changes only */
+@keyframes hq-pop { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+.modal:not([hidden]) .modal-box, .pal:not([hidden]) .pal-box, .pmenu:not([hidden]), .pop:not([hidden]) { animation: hq-pop var(--t-fast) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---- touch targets and narrow screens */
+@media (max-width: 760px) {
+  .pill.primary, .pill.accent { min-height: 44px; }
+  .pill { min-height: 36px; }
+  .fit-head h1, .us-head h1, .pj-head h1, .sys h1 { font-size: 20px; }
+}
+@media (max-width: 520px) {
+  .nav, .nav-k { width: 44px; min-height: 44px; }
+  .nav.on::before { left: -4px; }
+}

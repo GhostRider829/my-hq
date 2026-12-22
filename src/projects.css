@@ -1,0 +1,94 @@
+/* Projects pane. Same card language as Business/Study; neutral, no yellow. */
+.pj { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: var(--s-5) var(--s-4) var(--s-6); }
+.pj > div { max-width: 1120px; margin-left: auto; margin-right: auto; }
+.pj-head { display: flex; align-items: flex-start; gap: var(--s-3); margin-bottom: var(--s-3); }
+.pj-hl { flex: 1; min-width: 0; }
+.pj-head h1 { margin: 0; font-size: 28px; line-height: 1.1; overflow-wrap: anywhere; }
+.pj-sub { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.pj-path { font-family: var(--font-mono); font-size: 12px; color: var(--faint); overflow-wrap: anywhere; }
+.pj-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; }
+.pj .pill.primary { background: var(--ink); color: var(--ground); font-weight: 600; }
+.pj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-2); }
+.pj-card { display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--raised); color: var(--ink); border: 1px solid transparent; border-radius: var(--r-card); padding: var(--s-3); font: 13px var(--font-ui); cursor: pointer; min-width: 0; }
+.pj-card:hover { border-color: var(--glass-3); }
+.pj-card-t { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; min-width: 0; }
+.pj-card-t .pn { overflow-wrap: anywhere; min-width: 0; }
+.pj-card .pdot { flex: none; }
+.pj-card-c { font: 11px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.pj-card-m { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--ink-3); font-size: 12px; }
+.pj-card-last { color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+.pj-empty { color: var(--muted); font-size: 13px; padding: var(--s-3) 0; }
+.pj-k { margin: var(--s-4) 0 var(--s-2); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.pj-ins { background: var(--raised); border-radius: var(--r-card); padding: var(--s-3); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); cursor: pointer; }
+.pj-ins.none { color: var(--muted); }
+.pj-files, .pj-chats { display: flex; flex-direction: column; gap: 4px; }
+.pj-file { background: var(--raised); border-radius: var(--r-card); padding: 8px var(--s-3); font: 12px var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.pj-chat { display: flex; justify-content: space-between; gap: var(--s-3); text-align: left; background: var(--raised); color: var(--ink); border: 1px solid transparent; border-radius: var(--r-card); padding: 8px var(--s-3); font: 13px var(--font-ui); cursor: pointer; min-width: 0; }
+.pj-chat:hover { border-color: var(--glass-3); }
+.pj-chat .t { min-width: 0; overflow-wrap: anywhere; }
+.pj-chat .a { flex: none; color: var(--faint); font-size: 12px; }
+@media (max-width: 520px) {
+  .pj { padding: var(--s-4) var(--s-3) var(--s-6); }
+  .pj-head { flex-direction: column; }
+  .pj-acts { justify-content: flex-start; }
+  .pj-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.pj-tabs { display: flex; gap: 6px; margin-bottom: var(--s-3); }
+.pj-tab { background: var(--raised); color: var(--ink-3); border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; font: 13px var(--font-ui); cursor: pointer; }
+.pj-tab.on { color: var(--ink); border-color: var(--glass-3); font-weight: 600; }
+.pj-status { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pj-facts { display: flex; flex-direction: column; gap: 4px; }
+.pj-fact { display: flex; gap: var(--s-3); background: var(--raised); border-radius: var(--r-card); padding: 8px var(--s-3); font-size: 13px; min-width: 0; }
+.pj-fact .k { flex: none; width: 96px; color: var(--muted); }
+.pj-fact .v { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+.pj-in { width: 100%; box-sizing: border-box; background: var(--raised); color: var(--ink); border: 1px solid var(--glass-3); border-radius: var(--r-card); padding: 8px var(--s-3); font: 13px var(--font-ui); resize: vertical; }
+.pj-msg { color: var(--ink-3); font-size: 12px; min-height: 16px; margin-top: 6px; }
+
+/* Building tab: active strip, filters, state pills, badges */
+.pj-count { margin-left: 6px; color: var(--faint); font-weight: 400; letter-spacing: 0; }
+.pj-strip { margin-bottom: var(--s-3); }
+.pj-strip .pj-k { margin-top: 0; }
+.pj-strip-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-2); }
+.pj-chip { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: var(--raised); border: 1px solid transparent; border-radius: var(--r-card); padding: 10px var(--s-3); cursor: pointer; min-width: 0; font-size: 12px; color: var(--ink-3); }
+.pj-chip:hover, .pj-chip:focus-visible { border-color: var(--glass-3); outline: none; }
+.pj-chip-top { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--ink); min-width: 0; }
+.pj-chip-top .pn { min-width: 0; overflow-wrap: anywhere; }
+.pj-chip .pdot, .pj-state-pill .pdot { flex: none; }
+.pj-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.pj-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.pj-fil { background: var(--raised); color: var(--ink-3); border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; font: 12px var(--font-ui); cursor: pointer; }
+.pj-fil.on { color: var(--ink); border-color: var(--glass-3); font-weight: 600; }
+.pj-sortl { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.pj-sel { background: var(--raised); color: var(--ink); border: 1px solid var(--glass-3); border-radius: var(--r-card); padding: 4px 8px; font: 12px var(--font-ui); }
+.pj-card.pj-dev { cursor: pointer; }
+.pj-card.pj-dev:focus-visible { border-color: var(--glass-3); outline: none; }
+.pj-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
+.pj-dev .pj-card-top .pj-card-t { font-weight: 600; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.pj-state-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-3); background: var(--ground); border-radius: 999px; padding: 2px 8px; }
+.pj-next, .pj-block { font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+.pj-next b, .pj-block b { color: var(--muted); font-weight: 500; }
+.pj-block { color: var(--ink-2); }
+.pj-badges { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.pj-badge { font-size: 11px; color: var(--ink-3); background: var(--ground); border-radius: 999px; padding: 2px 8px; overflow-wrap: anywhere; }
+.pj-badge.ok { color: #34C759; }
+.pj-badge.warn { color: #FF9F43; }
+.pj-badge.bad { color: #FF453A; }
+.pj-chatbtn { align-self: flex-start; background: transparent; color: var(--ink-2); border: 1px solid var(--glass-3); border-radius: 999px; padding: 3px 12px; font: 12px var(--font-ui); cursor: pointer; }
+.pj-chatbtn:hover:not(:disabled) { color: var(--ink); background: var(--ground); }
+.pj-chatbtn:disabled { opacity: .4; cursor: default; }
+.pj-state { width: auto; min-width: 160px; }
+.pj-br { display: flex; flex-direction: column; gap: 2px; }
+.pj-br-n { color: var(--ink); }
+.pj-br-c { font-family: var(--font-ui); font-size: 12px; color: var(--ink-3); }
+@media (max-width: 520px) {
+  .pj-strip-row { grid-template-columns: minmax(0, 1fr); }
+  .pj-acts .pill { flex: 1 1 auto; }
+}
+.pj-runs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#pj-dev-run { margin-top: 6px; }
+.pj-run { flex: none; background: var(--ink); color: var(--ground); border: 1px solid transparent; border-radius: 999px; padding: 3px 12px; font: 600 12px var(--font-ui); cursor: pointer; }
+.pj-run:hover:not(:disabled) { opacity: .85; }
+.pj-run:disabled { opacity: .4; cursor: default; }
+.pj-remove { margin-top: var(--s-4); }
+.pj-remove[data-armed="1"] { color: var(--danger); }
+@media (max-width: 820px) { .pj-run, .pj-chatbtn { min-height: 44px; min-width: 56px; } }

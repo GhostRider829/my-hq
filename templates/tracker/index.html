@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}</title>
+<style>
+  .top { justify-content: space-between; margin-bottom: 16px; }
+  .bar { margin-bottom: 12px; }
+  .bar button[aria-pressed="true"] { background: var(--surface); border-color: var(--ink-3); }
+  td .name { text-align: left; border-color: transparent; padding: 0 4px; font-weight: 600; }
+  td select { width: 100%; min-width: 120px; }
+  #stages { width: 100%; }
+  @media (max-width: 700px) {
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+    td { border: 0; padding: 0; }
+    td.note { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="row top"><span class="grow"></span><div class="row"><button id="edit-stages">Stages</button><button class="primary" id="add">Add</button></div></div>
+<div class="row bar" id="filters"></div>
+<div class="card" id="list"></div>
+
+<dialog id="item" aria-labelledby="item-t">
+  <form class="stack" id="item-form">
+    <h2 id="item-t">Entry</h2>
+    <label class="field">Name<input name="name" required maxlength="200"></label>
+    <div class="row">
+      <label class="field grow">Stage<select name="stage"></select></label>
+      <label class="field grow">Deadline<input type="date" name="due"></label>
+    </div>
+    <label class="field">Link<input type="url" name="link" placeholder="https://" maxlength="2000"></label>
+    <label class="field">Notes<textarea name="notes" maxlength="20000"></textarea></label>
+    <div class="row"><button class="primary">Save</button><button type="button" id="item-x">Cancel</button><span class="grow"></span><button type="button" class="danger" id="item-del">Delete</button></div>
+  </form>
+</dialog>
+<dialog id="stage" aria-labelledby="stage-t">
+  <form class="stack" id="stage-form">
+    <h2 id="stage-t">Stages</h2>
+    <label class="field">One per line, first to last. The last one counts as finished.<textarea id="stages" name="stages" rows="7" required></textarea></label>
+    <p class="muted small" id="stage-msg"></p>
+    <div class="row"><button class="primary">Save</button><button type="button" id="stage-x">Cancel</button></div>
+  </form>
+</dialog>
+<script>
+const { h } = hq, $ = (id) => document.getElementById(id);
+let D = null, cur = null, show = "";
+const save = () => { draw(); return hq.save("tracker", D); };
+const last = () => D.stages[D.stages.length - 1];
+const pick = (value, f) => h("select", { "aria-label": "Stage", onchange: (e) => f(e.target.value) }, D.stages.map((s) => h("option", { value: s, selected: s === value }, s)));
+
+function draw() {
+  if (show && !D.stages.includes(show)) show = "";
+  const count = (s) => D.items.filter((x) => x.stage === s).length;
+  $("filters").replaceChildren(...["", ...D.stages].map((s) => h("button", { "aria-pressed": String(show === s), onclick: () => { show = s; draw(); } }, (s || "All") + " " + (s ? count(s) : D.items.length))));
+  const items = D.items.filter((x) => !show || x.stage === show).sort((a, b) => (a.stage === last()) - (b.stage === last()) || (a.due || "9999").localeCompare(b.due || "9999") || a.name.localeCompare(b.name));
+  $("list").replaceChildren(items.length ? h("table", {},
+    h("thead", {}, h("tr", {}, ["Name", "Deadline", "Stage", "Notes"].map((t) => h("th", {}, t)))),
+    h("tbody", {}, items.map((x) => {
+      const n = x.due ? hq.daysUntil(x.due) : null, over = x.stage === last();
+      return h("tr", {},
+        h("td", {}, h("button", { class: "name", onclick: () => open(x) }, x.name), x.link && h("a", { href: x.link, class: "small" }, "link")),
+        h("td", {}, x.due && h("span", { class: "chip" + (over ? "" : n < 0 ? " bad" : n < 7 ? " warn" : "") }, hq.niceDay(x.due) + (over || n < 0 || n > 30 ? "" : n === 0 ? ", today" : ", " + n + "d"))),
+        h("td", {}, pick(x.stage, (s) => { x.stage = s; save(); })),
+        h("td", { class: "note muted small" }, x.notes.split("\n")[0].slice(0, 120)));
+    }))) : h("p", { class: "empty" }, D.items.length ? "Nothing in this stage." : "Nothing tracked yet. Press Add."));
+}
+function open(x) {
+  cur = x;
+  const f = $("item-form");
+  f.stage.replaceChildren(...D.stages.map((s) => h("option", { value: s }, s)));
+  f.name.value = x.name; f.stage.value = x.stage; f.due.value = x.due || ""; f.link.value = x.link || ""; f.notes.value = x.notes;
+  $("item-del").hidden = !x.id;
+  $("item").showModal();
+}
+$("add").onclick = () => open({ id: null, name: "", stage: show || D.stages[0], due: "", link: "", notes: "" });
+$("item-form").onsubmit = (e) => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target));
+  const next = { name: v.name.trim(), stage: v.stage, due: v.due || null, link: /^https?:/i.test(v.link) ? v.link : "", notes: v.notes };
+  const x = cur.id && D.items.find((y) => y.id === cur.id);
+  if (x) Object.assign(x, next); else D.items.push(Object.assign({ id: hq.id() }, next));
+  $("item").close(); save();
+};
+$("item-x").onclick = () => $("item").close();
+$("item-del").onclick = () => { D.items = D.items.filter((y) => y.id !== cur.id); $("item").close(); save(); };
+
+$("edit-stages").onclick = () => { $("stages").value = D.stages.join("\n"); $("stage-msg").textContent = ""; $("stage").showModal(); };
+$("stage-form").onsubmit = (e) => {
+  e.preventDefault();
+  const next = [...new Set($("stages").value.split("\n").map((s) => s.trim().slice(0, 40)).filter(Boolean))];
+  if (next.length < 2) { $("stage-msg").textContent = "Keep at least two stages."; return; }
+  // Same number of lines means renamed or reordered in place; anything else falls back to the first.
+  const gone = D.stages.filter((s) => !next.includes(s)), fresh = next.filter((s) => !D.stages.includes(s));
+  D.items.forEach((x) => { if (!next.includes(x.stage)) x.stage = gone.length === fresh.length ? fresh[gone.indexOf(x.stage)] : next[0]; });
+  D.stages = next;
+  $("stage").close(); save();
+};
+$("stage-x").onclick = () => $("stage").close();
+hq.live("tracker", (v) => { D = v || { stages: ["To do", "Started", "Sent", "Waiting", "Done"], items: [] }; draw(); });
+</script>
+</body>
+</html>

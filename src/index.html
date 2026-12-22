@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<script src="theme.js"></script>
+<title>My HQ</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="fitness.css">
+<link rel="stylesheet" href="projects.css">
+<link rel="stylesheet" href="profiles.css">
+<link rel="stylesheet" href="usage.css">
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="custom-tabs.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <nav class="rail" aria-label="Panes">
+    <div class="brand" title="HQ">HQ</div>
+    <button class="nav-k" id="btn-palette" title="Search everything (Ctrl+K)" aria-label="Search everything" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4.5 4.5"/></svg><span>Ctrl K</span>
+    </button>
+    <button class="nav on" data-pane="talk" title="Talk to Claude">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Talk</span>
+    </button>
+    <button class="nav" data-pane="projects" title="Projects">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projects</span>
+    </button>
+    <button class="nav" data-pane="fitness" title="Fitness">
+      <svg viewBox="0 0 24 24"><path d="M7 8v8M17 8v8M4.5 10v4M19.5 10v4M7 12h10"/></svg><span>Fitness</span>
+    </button>
+    <button class="nav nav-add" id="btn-tab-add" title="Make a new tab" aria-label="Make a new tab">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New tab</span>
+    </button>
+    <div class="rail-gap"></div>
+    <button class="nav" data-pane="usage" title="Plan usage and settings">
+      <svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></svg><span>Usage</span>
+    </button>
+    <button class="nav" data-pane="system" title="System">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>System</span>
+    </button>
+  </nav>
+
+  <main>
+    <section class="pane talk" id="pane-talk">
+      <aside class="sessions" id="sessions">
+        <div class="sess-head">
+          <h2>Sessions</h2>
+          <button class="pill ghost" id="btn-new" title="Start a new session">New</button>
+        </div>
+        <input id="sess-search" class="field" type="search" placeholder="Filter sessions" aria-label="Filter sessions">
+        <label class="check"><input type="checkbox" id="sess-temp"> Show test and scratch sessions</label>
+        <div class="sess-list" id="sess-list" role="list"></div>
+      </aside>
+      <div class="scrim" id="scrim"></div>
+
+      <div class="chat">
+        <div class="tabbar">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Open chats"></div>
+          <button class="icon tab-new" id="btn-tab-sweep" title="Close finished tabs (Ctrl+Shift+W). They stay in Sessions." aria-label="Close finished tabs"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 11l4 4M14 11l-4 4"/></svg></button>
+          <button class="icon tab-new" id="btn-tab-new" title="New tab (Ctrl+T)" aria-label="New tab"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+          <button class="icon tab-new" id="btn-tab-menu" title="New chat in a project, manage projects" aria-label="Projects" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+          <div class="pmenu" id="pmenu" role="menu" aria-label="Projects" hidden></div>
+        </div>
+        <header class="chat-head">
+          <button class="icon only-narrow" id="btn-sessions" title="Sessions" aria-label="Show sessions">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="title-wrap">
+            <div class="chat-title" id="chat-title">New session</div>
+            <div class="chat-sub"><span class="dot" id="run-dot"></span><span id="run-text">Idle</span><span class="sid" id="sid"></span></div>
+          </div>
+          <button class="chip proj-chip" id="btn-proj" title="Project" hidden><span class="pdot"></span><span id="proj-name"></span></button>
+          <button class="chip" id="btn-folder" title="Working folder"><span id="folder-name">folder</span></button>
+        </header>
+
+        <div class="banner" id="banner" hidden></div>
+        <div class="approvals" id="approvals"></div>
+
+        <div class="log" id="log" aria-live="polite">
+          <div class="empty" id="empty">
+            <div class="empty-k">HQ</div>
+            <p>Talk to Claude in <span id="empty-folder">your folder</span>. Its CLAUDE.md loads, and so do your memory, skills and hooks.</p>
+            <button class="pill" id="empty-tab" type="button">Build your own tab</button>
+          </div>
+        </div>
+
+        <div class="tasks" id="tasks" aria-label="Running in the background"></div>
+        <footer class="composer" id="composer">
+          <div class="pop" id="pop" role="listbox" aria-label="Menu" hidden></div>
+          <div class="box" id="box">
+            <div class="files" id="files"></div>
+            <textarea id="input" rows="1" placeholder="Message Claude, or / for commands" aria-label="Message"></textarea>
+            <div class="bar">
+              <button class="bb" id="btn-attach" title="Attach files (or paste, or drop them in)" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+              <button class="bb" id="btn-cmd" title="Commands and skills (/)" aria-label="Commands"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M13.5 8.5l-3 7"/></svg></button>
+              <button class="bp" id="btn-mode" title="Approvals for this chat"></button>
+              <span class="rec" id="rec" hidden><span class="rec-dot"></span><span class="rec-lv"><i id="rec-lv"></i></span><span id="rec-t">0:00</span></span>
+              <span class="gap"></span>
+              <span class="ctx" id="ctx" hidden></span>
+              <span class="cache" id="cache" hidden><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><circle class="arc" id="cache-arc" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span id="cache-t"></span></span>
+              <button class="bp" id="btn-model" title="Model and effort"></button>
+              <button class="bb" id="btn-mic" title="Dictate (Ctrl+D)" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+              <button class="send" id="btn-send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+            </div>
+          </div>
+          <input type="file" id="file-input" multiple hidden>
+        </footer>
+        <div class="foot">
+          <span id="hint">Enter sends, Shift+Enter adds a line, Esc stops. You can send while it works.</span>
+          <span id="usage"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane projects" id="pane-projects" hidden>
+      <div class="pj">
+        <div id="pj-list">
+          <header class="pj-head">
+            <div class="pj-hl"><h1>Projects</h1><div class="pj-sub">A folder, standing instructions and reference files. A chat started here knows all three.</div></div>
+            <button class="pill primary" id="pj-dev-add">Add a folder</button>
+            <button class="pill primary" id="pj-new">New project</button>
+          </header>
+          <div class="pj-tabs" role="tablist">
+            <button class="pj-tab on" id="pj-tab-dev" data-tab="dev" role="tab">Building</button>
+            <button class="pj-tab" id="pj-tab-chat" data-tab="chat" role="tab">Chat projects</button>
+          </div>
+          <div id="pj-dev-top">
+            <section class="pj-strip" id="pj-strip" aria-label="Active right now" hidden>
+              <h2 class="pj-k">Active right now <span class="pj-count" id="pj-strip-n"></span></h2>
+              <div class="pj-strip-row" id="pj-strip-row"></div>
+            </section>
+            <div class="pj-bar">
+              <div class="pj-filters" id="pj-filters" role="group" aria-label="Filter by state"></div>
+              <label class="pj-sortl">Sort <select class="pj-sel" id="pj-sort" aria-label="Sort cards">
+                <option value="attention">Needs attention</option>
+                <option value="recent">Recent activity</option>
+                <option value="state">State</option>
+                <option value="name">Name</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="pj-grid" id="pj-dev-grid"></div>
+          <div class="pj-grid" id="pj-grid" hidden></div>
+        </div>
+        <div id="pj-dev-detail" hidden>
+          <button class="pill ghost" id="pj-dev-back">All building</button>
+          <header class="pj-head">
+            <div class="pj-hl"><h1 id="pj-dev-name"></h1><div class="pj-sub pj-path" id="pj-dev-repo"></div></div>
+            <div class="pj-acts"><button class="pill" id="pj-dev-chat" title="New chat that runs in this project's folder">Open chat in this project</button><button class="pill primary" id="pj-dev-save">Save</button></div>
+          </header>
+          <div class="pj-facts" id="pj-dev-facts"></div>
+          <h2 class="pj-k">State</h2>
+          <select class="pj-in pj-state" id="pj-dev-state" aria-label="State">
+            <option value="active">Active</option><option value="blocked">Blocked</option>
+            <option value="parked">Parked</option><option value="done">Done</option>
+          </select>
+          <h2 class="pj-k">Status</h2>
+          <textarea class="pj-in" id="pj-dev-status" rows="3" maxlength="400" placeholder="Where is this at?"></textarea>
+          <h2 class="pj-k">Next step</h2>
+          <textarea class="pj-in" id="pj-dev-next" rows="2" maxlength="300" placeholder="What happens next?"></textarea>
+          <div class="pj-runs" id="pj-dev-run"></div>
+          <h2 class="pj-k">Blocker</h2>
+          <textarea class="pj-in" id="pj-dev-blocker" rows="2" maxlength="300" placeholder="What is in the way? Leave empty if nothing."></textarea>
+          <h2 class="pj-k">Notes</h2>
+          <textarea class="pj-in" id="pj-dev-notes" rows="5" placeholder="Anything worth remembering"></textarea>
+          <div class="pj-msg" id="pj-dev-msg"></div>
+          <h2 class="pj-k">Unmerged branches</h2>
+          <div class="pj-files" id="pj-dev-branches"></div>
+          <button class="pill ghost pj-remove" id="pj-dev-remove" type="button">Remove from this list</button>
+        </div>
+        <div id="pj-detail" hidden>
+          <button class="pill ghost" id="pj-back">All projects</button>
+          <header class="pj-head">
+            <div class="pj-hl"><h1 id="pj-d-name"></h1><div class="pj-sub pj-path" id="pj-d-cwd"></div></div>
+            <div class="pj-acts">
+              <button class="pill primary" id="pj-d-chat">New chat in this project</button>
+              <button class="pill" id="pj-d-edit">Edit</button>
+            </div>
+          </header>
+          <h2 class="pj-k">Instructions</h2>
+          <div class="pj-ins" id="pj-d-ins"></div>
+          <h2 class="pj-k">Reference files</h2>
+          <div class="pj-files" id="pj-d-files"></div>
+          <h2 class="pj-k">Recent chats</h2>
+          <div class="pj-chats" id="pj-d-chats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane fitness" id="pane-fitness" hidden>
+      <div class="fit" id="fit">
+        <header class="fit-head">
+          <div class="fit-title">
+            <h1>Fitness</h1>
+            <div class="fit-sub" id="fit-wave"></div>
+          </div>
+          <button class="pill" id="fit-review" title="Open a new chat that reviews the last 2 weeks">Review with Claude</button>
+        </header>
+        <div class="fit-err" id="fit-err" hidden></div>
+        <div class="fit-strip" id="fit-strip" role="list" aria-label="This week and next"></div>
+        <div class="fit-views" id="fit-views" role="group" aria-label="View">
+          <button class="on" data-view="session" aria-pressed="true">Session</button>
+          <button data-view="library" aria-pressed="false">Library</button>
+        </div>
+        <form class="fit-ask" id="fit-ask" autocomplete="off">
+          <input id="fit-ask-q" type="text" maxlength="600" placeholder="Change this session, e.g. swap bench for landmine press, shoulder's off" aria-label="Tell Claude how to change this session">
+          <button class="pill" id="fit-ask-go" type="submit">Send</button>
+        </form>
+        <div class="fit-main" id="fit-main">
+          <article class="fit-card" id="fit-session" aria-label="Session"></article>
+          <aside class="fit-card fit-prog" id="fit-prog" aria-label="Progress"></aside>
+        </div>
+        <div class="fit-card fit-lib" id="fit-lib" hidden aria-label="Exercise library">
+          <input class="field" id="fit-lib-q" type="search" placeholder="Search exercises, cues, equipment" aria-label="Search the library">
+          <div id="fit-lib-chips"></div>
+          <div id="fit-lib-list"></div>
+        </div>
+        <details class="fit-rules" id="fit-rules">
+          <summary>Rules</summary>
+          <ol id="fit-rules-list"></ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="pane usage" id="pane-usage" hidden>
+      <div class="us">
+        <header class="us-head">
+          <div><h1>Usage</h1><div class="us-sub" id="us-sub"></div></div>
+          <button class="pill" id="us-refresh" type="button">Refresh</button>
+        </header>
+        <div class="us-err" id="us-err" role="status" hidden></div>
+        <div class="us-grid" id="us-body"></div>
+      </div>
+    </section>
+
+    <section class="pane system" id="pane-system" hidden>
+      <div class="sys">
+        <h1>System</h1>
+        <div class="sys-grid" id="sys-grid"></div>
+        <h2>Tabs</h2>
+        <p class="hint" id="sys-tabs-hint"></p>
+        <div class="row wrap">
+          <button class="pill" id="btn-tabs-edit" type="button">Edit tabs</button>
+          <button class="pill" id="btn-tabs-new" type="button">New tab</button>
+        </div>
+        <div id="ph-sec" hidden>
+          <h2>Phone</h2>
+          <div class="ph-box" id="ph-box" aria-live="polite"></div>
+        </div>
+        <div id="start-sec" hidden>
+          <h2>Start with the computer</h2>
+          <label class="check"><input type="checkbox" id="sys-autostart"> Open HQ quietly when I sign in, so the phone can always reach it</label>
+        </div>
+        <h2>Theme</h2>
+        <div class="row">
+          <select id="theme-mode" class="select" aria-label="Theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">Follow the system</option>
+          </select>
+        </div>
+        <h2>Approvals</h2>
+        <div class="row">
+          <select id="approvals-mode" class="select" aria-label="Approvals">
+            <option value="auto">Auto</option>
+            <option value="ask">Ask me every time</option>
+          </select>
+        </div>
+        <p class="hint">Auto runs routine work on its own and still stops risky actions.</p>
+        <h2>Claude Code path</h2>
+        <div class="row">
+          <input class="field grow" id="claude-path" spellcheck="false" aria-label="Claude Code path">
+          <button class="pill" id="btn-save-path">Save</button>
+        </div>
+        <h2>Default working folder</h2>
+        <div class="row">
+          <input class="field grow" id="default-cwd" spellcheck="false" aria-label="Default working folder">
+          <button class="pill" id="btn-save-cwd">Save</button>
+        </div>
+        <p class="hint" id="sys-msg"></p>
+        <button class="pill" id="btn-refresh">Check again</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="folder-modal" hidden role="dialog" aria-label="Working folder">
+  <div class="modal-box">
+    <h2>Working folder</h2>
+    <p class="hint">Claude Code runs here. Its CLAUDE.md and project settings load from this folder.</p>
+    <div class="row">
+      <input class="field grow" id="folder-input" spellcheck="false" aria-label="Folder path">
+      <button class="pill" id="btn-browse">Browse</button>
+    </div>
+    <div class="recent" id="folder-recent"></div>
+    <p class="hint err" id="folder-err"></p>
+    <div class="row end">
+      <button class="pill ghost" id="btn-folder-cancel">Cancel</button>
+      <button class="pill accent" id="btn-folder-use">Use folder</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="projs-modal" hidden role="dialog" aria-label="Projects">
+  <div class="modal-box">
+    <h2>Projects</h2>
+    <p class="hint">A project is a folder, standing instructions and reference files. A chat opened in it starts with all three.</p>
+    <div class="plist" id="projs-list"></div>
+    <div class="row end">
+      <button class="pill ghost" id="btn-projs-close">Close</button>
+      <button class="pill accent" id="btn-projs-new">New project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="proj-modal" hidden role="dialog" aria-label="Project">
+  <div class="modal-box pbox">
+    <h2 id="proj-h">New project</h2>
+    <label class="lbl" for="proj-f-name">Name</label>
+    <input class="field" id="proj-f-name" spellcheck="false" maxlength="60" placeholder="My app">
+    <label class="lbl" for="proj-f-cwd">Folder</label>
+    <div class="row">
+      <input class="field grow" id="proj-f-cwd" spellcheck="false" placeholder="Folder Claude works in">
+      <button class="pill" id="btn-proj-browse">Browse</button>
+    </div>
+    <label class="lbl" for="proj-f-ins">Instructions</label>
+    <textarea class="field" id="proj-f-ins" rows="5" placeholder="What Claude should always know or do in this project"></textarea>
+    <label class="lbl" for="proj-f-file">Reference files</label>
+    <div class="row">
+      <input class="field grow" id="proj-f-file" spellcheck="false" placeholder="Paste a file or folder path, then Enter">
+      <button class="pill" id="btn-proj-addfile">Add</button>
+      <button class="pill" id="btn-proj-browsefiles">Browse files</button>
+    </div>
+    <div class="pfiles" id="proj-files"></div>
+    <div class="lbl">Color</div>
+    <div class="swatches" id="proj-swatches" role="radiogroup" aria-label="Color"></div>
+    <p class="hint">Changes apply to new chats in this project, and to an open chat the next time it restarts (after a quit or a long idle). A chat that is running keeps what it started with.</p>
+    <p class="hint err" id="proj-err" role="alert"></p>
+    <div class="row">
+      <button class="pill no" id="btn-proj-del" hidden>Delete project</button>
+      <span class="gap"></span>
+      <button class="pill ghost" id="btn-proj-cancel">Cancel</button>
+      <button class="pill accent" id="btn-proj-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="markdown.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script src="diagrams.js"></script>
+<script src="fitness.js"></script>
+<script src="projects.js"></script>
+<script src="profiles.js"></script>
+<script src="usage.js"></script>
+<script src="custom-tabs.js"></script>
+<script src="phone-setup.js"></script>
+<script src="palette.js"></script>
+</body>
+</html>

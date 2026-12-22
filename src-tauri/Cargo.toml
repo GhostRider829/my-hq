@@ -1,0 +1,47 @@
+[package]
+name = "my-hq"
+version = "1.0.0"
+description = "A desktop home for Claude Code, with tabs you build by asking"
+license = "MIT"
+edition = "2021"
+default-run = "my-hq"
+
+[lib]
+name = "hq_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "my-hq"
+path = "src/main.rs"
+
+# Dev bridge: serves the web UI over HTTP with the real Rust core behind it,
+# so the UI can be QA'd headless in a browser without opening the app window.
+[[bin]]
+name = "hq-dev"
+path = "src/bin/hq-dev.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
+base64 = "0.22"
+# The system's own TLS: the default needs a C compiler on Windows arm64.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "native-tls"] }
+getrandom = "0.3"
+sha2 = "0.10"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

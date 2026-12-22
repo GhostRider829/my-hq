@@ -1,0 +1,60 @@
+/* The phone layer. Served only to phones and browsers, so the app window never loads it. */
+html, body { height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+input, textarea, select { font-size: 16px !important; } /* iOS zooms the page on focus under 16px */
+#app { height: 100vh; height: 100dvh; }
+@media (max-width: 700px) {
+  #app { flex-direction: column-reverse; }
+  /* rail -> bottom tab bar */
+  .rail { width: 100%; height: calc(56px + env(safe-area-inset-bottom)); flex-direction: row; justify-content: space-around;
+    padding: 4px 4px env(safe-area-inset-bottom); gap: 0; border-right: 0; border-top: 1px solid var(--glass-1); overflow-x: auto; }
+  .brand, .rail-gap { display: none; }
+  .nav { flex: 1 0 52px; min-width: 52px; width: auto; max-width: 84px; height: 48px; font-size: 10px; }
+  .nav svg { width: 22px; height: 22px; }
+  main { min-height: 0; }
+  .pane { min-height: 0; }
+  /* sessions drawer starts at the screen edge now that the rail is on the bottom */
+  .sessions { left: 0 !important; width: min(320px, 88vw) !important; padding-top: env(safe-area-inset-top); }
+  .chat-head { padding-top: calc(var(--s-2) + env(safe-area-inset-top)); min-height: 52px; }
+  .tabbar { padding-top: 0; }
+  .icon, .tab-new, .chip, .pill { min-height: 40px; min-width: 40px; }
+  .composer { padding-left: var(--s-2); padding-right: var(--s-2); }
+  .foot { padding-bottom: var(--s-2); }
+  /* hover-only desktop hints are noise on a phone */
+  #hint:not(.say) { display: none; }
+  .log { -webkit-overflow-scrolling: touch; }
+}
+/* Update pill (phone.js): top center, above everything, clear of the notch */
+#hq-update { position: fixed; z-index: 9999; left: 50%; transform: translateX(-50%);
+  top: calc(8px + env(safe-area-inset-top)); min-height: 40px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.25); background: #f2f2f2; color: #000; font: 600 14px/40px system-ui, sans-serif;
+  box-shadow: 0 4px 18px rgba(0,0,0,.5); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
+/* System tab dot + Phone app card (phone.js) */
+.nav[data-pane="system"] { position: relative; }
+.nav.hq-has-update::after { content: ""; position: absolute; top: 8px; right: calc(50% - 16px); width: 8px; height: 8px; border-radius: 50%; background: var(--warn, #e0a030); }
+#hq-rm .row { gap: var(--s-2, 8px); flex-wrap: wrap; }
+#hq-rm-grid .v.warn { color: var(--warn, #e0a030); }
+/* Thumb-size targets, no truncated labels */
+@media (max-width: 700px) {
+  .composer button { min-height: 44px; min-width: 40px; }
+  .tab-x { min-width: 36px; min-height: 36px; }
+  .pop .chip, .pop.right .chip { max-width: none; min-height: 44px; padding: 0 12px; }
+  .pop [data-value], .pop button { min-height: 44px; }
+  .select { max-width: none; min-height: 44px; }
+  .pane button { min-height: 36px; }
+  .fb { min-height: 40px; min-width: 40px; }
+  .dgbtn, .addset { min-height: 36px; padding-left: 12px; padding-right: 12px; }
+  .tick { min-width: 44px; min-height: 44px; }
+  .chat-head .cwd, #btn-cwd { display: none; }
+}
+/* Keyboard open (phone.js sets body.kb): give the chat the whole space */
+@media (max-width: 700px) {
+  body.kb .rail, body.kb .tabbar, body.kb .foot { display: none; }
+  body.kb .chat-head { display: none; }
+  body.kb #input { max-height: 96px; }
+}
+/* The bar scrolls sideways when there are many tabs. Search and Talk stay first. */
+@media (max-width: 700px) {
+  .nav[data-pane="talk"] { order: -2; }
+  .nav-k { order: -3; }
+}

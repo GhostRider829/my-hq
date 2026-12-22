@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}</title>
+<style>
+  .top { justify-content: space-between; margin-bottom: 16px; }
+  .time { font-family: var(--mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .now { box-shadow: inset 2px 0 0 var(--sig); padding-left: 8px; }
+  .habits td, .habits th { padding: 4px 2px; text-align: center; }
+  .habits td:first-child, .habits th:first-child { text-align: left; }
+  .habits .today { color: var(--sig); }
+  .tick { width: 28px; min-width: 28px; min-height: 28px; padding: 0; }
+  .tick[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--ground); }
+  form { margin-top: 12px; }
+  @media (max-width: 820px) { .tick { width: 34px; min-width: 34px; min-height: 40px; } .habits td:first-child { max-width: 74px; } }
+</style>
+</head>
+<body>
+<div class="row top">
+  <span class="grow"></span>
+  <div class="row">
+    <button id="prev" aria-label="Day before">&lsaquo;</button>
+    <button id="today">Today</button>
+    <button id="next" aria-label="Day after">&rsaquo;</button>
+  </div>
+</div>
+<div class="cols">
+  <section class="card">
+    <h2>Tasks</h2>
+    <div id="tasks"></div>
+    <form id="add-task" class="row">
+      <input class="grow" name="text" placeholder="New task" aria-label="New task" required maxlength="300">
+      <input type="date" name="due" aria-label="Due date">
+      <button class="primary">Add</button>
+    </form>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <h2 id="day-title"></h2>
+      <div id="blocks"></div>
+      <form id="add-block" class="row">
+        <input type="time" name="start" aria-label="Starts" required>
+        <input type="time" name="end" aria-label="Ends">
+        <input class="grow" name="text" placeholder="What" aria-label="What" required maxlength="200">
+        <button class="primary">Add</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Habits this week</h2>
+      <div id="habits"></div>
+      <form id="add-habit" class="row">
+        <input class="grow" name="name" placeholder="New habit" aria-label="New habit" required maxlength="60">
+        <button>Add</button>
+      </form>
+    </section>
+  </div>
+</div>
+<script>
+const { h } = hq, $ = (id) => document.getElementById(id);
+let D = null, sel = hq.day();
+const save = () => { draw(); return hq.save("planner", D); };
+
+function task(t) {
+  const left = t.due ? hq.daysUntil(t.due) : null;
+  return h("div", { class: "item" },
+    h("input", { type: "checkbox", checked: t.done, "aria-label": "Done: " + t.text, onchange: () => { t.done = !t.done; t.doneOn = t.done ? hq.day() : null; save(); } }),
+    h("span", { class: "grow" + (t.done ? " done" : "") }, t.text),
+    t.due && !t.done && h("span", { class: "chip" + (left < 0 ? " bad" : left < 2 ? " warn" : "") }, left < 0 ? -left + "d late" : left === 0 ? "today" : left === 1 ? "tomorrow" : hq.niceDay(t.due)),
+    h("button", { class: "quiet", "aria-label": "Delete " + t.text, onclick: () => { D.tasks = D.tasks.filter((x) => x !== t); save(); } }, "✕"));
+}
+function draw() {
+  const open = D.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  const done = D.tasks.filter((t) => t.done).sort((a, b) => String(b.doneOn).localeCompare(String(a.doneOn)));
+  $("tasks").replaceChildren(...(open.length ? open.map(task) : [h("p", { class: "empty" }, "Nothing to do.")]),
+    ...(done.length ? [h("details", { open: drawnOpen() }, h("summary", { class: "muted small" }, done.length + " done"), done.slice(0, 50).map(task),
+      h("button", { class: "quiet", onclick: () => { D.tasks = D.tasks.filter((t) => !t.done); save(); } }, "Clear done"))] : []));
+
+  $("day-title").textContent = sel === hq.day() ? "Today, " + hq.niceDay(sel) : hq.niceDay(sel);
+  const now = new Date().toTimeString().slice(0, 5);
+  const blocks = D.blocks.filter((b) => b.date === sel).sort((a, b) => a.start.localeCompare(b.start));
+  $("blocks").replaceChildren(...(blocks.length ? blocks.map((b) => h("div", { class: "item" + (sel === hq.day() && b.start <= now && now < (b.end || b.start) ? " now" : "") },
+    h("span", { class: "time" }, b.start + (b.end ? "-" + b.end : "")), h("span", { class: "grow" }, b.text),
+    h("button", { class: "quiet", "aria-label": "Delete " + b.text, onclick: () => { D.blocks = D.blocks.filter((x) => x !== b); save(); } }, "✕"))) : [h("p", { class: "empty" }, "No time blocked.")]));
+
+  const back = (new Date(sel + "T12:00").getDay() + 6) % 7;
+  const week = [0, 1, 2, 3, 4, 5, 6].map((i) => hq.day(i - back, sel));
+  $("habits").replaceChildren(D.habits.length ? h("div", { class: "scroll" }, h("table", { class: "habits" },
+    h("tr", {}, h("th", {}), week.map((d) => h("th", { class: d === hq.day() ? "today" : "" }, hq.niceDay(d).slice(0, 2))), h("th", {})),
+    D.habits.map((x) => h("tr", {}, h("td", {}, x.name), week.map((d) => {
+      const on = !!x.days[d];
+      return h("td", {}, h("button", { class: "tick", "aria-pressed": String(on), "aria-label": x.name + ", " + hq.niceDay(d), onclick: () => { if (on) delete x.days[d]; else x.days[d] = 1; save(); } }, on ? "✓" : ""));
+    }), h("td", {}, h("button", { class: "quiet tick", "aria-label": "Delete " + x.name, onclick: () => { D.habits = D.habits.filter((y) => y !== x); save(); } }, "✕")))))) : h("p", { class: "empty" }, "No habits yet."));
+}
+const drawnOpen = () => { const d = document.querySelector("#tasks details"); return !!d && d.open; };
+const form = (id, f) => $(id).addEventListener("submit", (e) => { e.preventDefault(); f(Object.fromEntries(new FormData(e.target))); e.target.reset(); save(); });
+form("add-task", (v) => D.tasks.push({ id: hq.id(), text: v.text.trim(), due: v.due || null, done: false }));
+form("add-block", (v) => D.blocks.push({ id: hq.id(), date: sel, start: v.start, end: v.end || null, text: v.text.trim() }));
+form("add-habit", (v) => D.habits.push({ id: hq.id(), name: v.name.trim(), days: {} }));
+$("prev").onclick = () => { sel = hq.day(-1, sel); draw(); };
+$("next").onclick = () => { sel = hq.day(1, sel); draw(); };
+$("today").onclick = () => { sel = hq.day(); draw(); };
+hq.live("planner", (v) => { D = Object.assign({ tasks: [], blocks: [], habits: [] }, v); draw(); });
+setInterval(() => D && draw(), 60000);
+</script>
+</body>
+</html>

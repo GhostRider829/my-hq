@@ -1,0 +1,27 @@
+/* Usage pane. Phone first: one column, big numbers; two columns from 900px. */
+.us { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: var(--s-5) var(--s-4) var(--s-6); }
+.us > * { max-width: 920px; margin-left: auto; margin-right: auto; }
+.us-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.us-head h1 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+.us-sub { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+.us-err { margin-top: var(--s-3); border: 1px solid var(--danger); border-radius: var(--r-card); padding: var(--s-2) var(--s-3); font-size: 13px; overflow-wrap: anywhere; }
+.us-err[hidden] { display: none; }
+.us-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-4); }
+.us-card { border: 1px solid var(--line); background: var(--raised); border-radius: var(--r-panel); padding: var(--s-4); min-width: 0; }
+.us-k { font: 500 10.5px var(--font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.us-big { font: 600 40px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; margin: var(--s-2) 0; }
+.us-big small { font: 500 13px var(--font-ui); color: var(--ink-3); margin-left: 6px; }
+.us-big.none { font-size: 20px; color: var(--muted); }
+.us-bar { height: 8px; border-radius: var(--r-bar); background: var(--glass-3); overflow: hidden; }
+.us-bar i { display: block; height: 100%; background: var(--ink-2); }
+.us-card.warn .us-bar i { background: var(--sig); } .us-card.warn .us-big { color: var(--sig); }
+.us-card.crit .us-bar i { background: var(--danger); } .us-card.crit .us-big { color: var(--danger); }
+.us-reset { margin-top: var(--s-2); font-size: 13px; color: var(--ink-3); }
+.us-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); padding: 10px 0; border-top: 1px solid var(--glass-2); font-size: 14px; }
+.us-k + .us-row { border-top: 0; }
+.us-row span:first-child { color: var(--ink-3); flex: none; }
+.us-row span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.us-row .na { color: var(--muted); }
+.us-note { color: var(--muted); font-size: 12px; line-height: 1.45; margin: var(--s-2) 0 var(--s-3); }
+.us .pill { min-height: 44px; }
+@media (min-width: 900px) { .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

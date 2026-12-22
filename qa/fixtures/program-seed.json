@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "about": "Starter program: 4 days, upper/lower. Change anything, or ask Claude to. maxes.e1rm is your estimated 1-rep max in lb; fill it in and HQ shows target weights. wave.start is the first day of week 1 (YYYY-MM-DD); empty means the week of your first logged set.",
+ "maxes": {
+  "squat": {
+   "e1rm": 200,
+   "basis": "made up",
+   "goal": 250
+  },
+  "bench": {
+   "e1rm": null,
+   "basis": "",
+   "goal": null
+  },
+  "deadlift": {
+   "e1rm": null,
+   "basis": "",
+   "goal": null
+  }
+ },
+ "wave": {
+  "start": "2026-01-05",
+  "weeks": [
+   {
+    "n": 1,
+    "label": "Week 1",
+    "rpe": "7",
+    "pct": [
+     0.7,
+     0.75
+    ]
+   },
+   {
+    "n": 2,
+    "label": "Week 2",
+    "rpe": "7.5-8",
+    "pct": [
+     0.75,
+     0.8
+    ]
+   },
+   {
+    "n": 3,
+    "label": "Week 3",
+    "rpe": "8-8.5",
+    "pct": [
+     0.8,
+     0.85
+    ]
+   },
+   {
+    "n": 4,
+    "label": "Deload",
+    "rpe": "6",
+    "pct": [
+     0.6,
+     0.65
+    ],
+    "deload": true
+   }
+  ]
+ },
+ "schedule": {
+  "mon": "L1",
+  "tue": "U1",
+  "thu": "L2",
+  "fri": "U2"
+ },
+ "rules": [
+  "Warm up with lighter sets before the first heavy one.",
+  "Leave 1 to 3 reps in the tank on main lifts. No grinding.",
+  "Hit every set at the top of the rep range? Add 5 lb next time.",
+  "Rest 2 to 3 minutes on main lifts, about 1 on the rest.",
+  "Pain is not soreness. If a movement hurts, swap it.",
+  "New to lifting, or coming back from an injury? Start light and get someone qualified to check your form."
+ ],
+ "sessions": [
+  {
+   "id": "L1",
+   "name": "Lower 1",
+   "focus": "Squat",
+   "exercises": [
+    {
+     "name": "Box jump",
+     "kind": "power",
+     "sets": 3,
+     "reps": "3",
+     "note": "Step down, don't jump down."
+    },
+    {
+     "name": "Back squat",
+     "kind": "main",
+     "sets": 3,
+     "reps": "5",
+     "lift": "squat",
+     "rest": "3 min"
+    },
+    {
+     "name": "Romanian deadlift",
+     "kind": "secondary",
+     "sets": 3,
+     "reps": "8",
+     "rest": "2 min"
+    },
+    {
+     "name": "Bulgarian split squat",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "8/leg",
+     "pool": [
+      "Step-up",
+      "Lateral lunge / skater squat"
+     ],
+     "rotate": "wave"
+    },
+    {
+     "name": "Dead bug",
+     "kind": "core",
+     "sets": 3,
+     "reps": "8/side",
+     "pool": [
+      "Pallof press",
+      "Ab wheel / barbell rollout"
+     ],
+     "rotate": "wave"
+    }
+   ]
+  },
+  {
+   "id": "U1",
+   "name": "Upper 1",
+   "focus": "Bench",
+   "exercises": [
+    {
+     "name": "Barbell bench",
+     "kind": "main",
+     "sets": 3,
+     "reps": "5",
+     "lift": "bench",
+     "rest": "3 min"
+    },
+    {
+     "name": "Chest-supported row",
+     "kind": "secondary",
+     "sets": 3,
+     "reps": "8-10",
+     "rest": "2 min"
+    },
+    {
+     "name": "Overhead press",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "8",
+     "pool": [
+      "Landmine press"
+     ],
+     "rotate": "wave"
+    },
+    {
+     "name": "Neutral-grip lat pulldown / heavy cable row",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "10"
+    },
+    {
+     "name": "Face pull + external rotation",
+     "kind": "accessory",
+     "sets": 2,
+     "reps": "15"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "Lower 2",
+   "focus": "Deadlift",
+   "exercises": [
+    {
+     "name": "Broad jump",
+     "kind": "power",
+     "sets": 3,
+     "reps": "3"
+    },
+    {
+     "name": "Trap bar deadlift",
+     "kind": "main",
+     "sets": 3,
+     "reps": "5",
+     "lift": "deadlift",
+     "rest": "3 min",
+     "note": "A straight bar is fine too."
+    },
+    {
+     "name": "Step-up",
+     "kind": "secondary",
+     "sets": 3,
+     "reps": "8/leg",
+     "rest": "2 min"
+    },
+    {
+     "name": "Lying/seated leg curl machine",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "10",
+     "pool": [
+      "Slider/towel/swiss-ball leg curl"
+     ],
+     "rotate": "wave"
+    },
+    {
+     "name": "Suitcase carry",
+     "kind": "core",
+     "sets": 3,
+     "reps": "30 m/side",
+     "pool": [
+      "Hollow-body hold"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "U2",
+   "name": "Upper 2",
+   "focus": "Pull and press",
+   "exercises": [
+    {
+     "name": "Weighted pull-up",
+     "kind": "secondary",
+     "sets": 3,
+     "reps": "5-8",
+     "rest": "2 min",
+     "note": "Bodyweight or a band counts."
+    },
+    {
+     "name": "Overhead press",
+     "kind": "secondary",
+     "sets": 3,
+     "reps": "6-8",
+     "rest": "2 min"
+    },
+    {
+     "name": "Ring rows / inverted rows",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "10"
+    },
+    {
+     "name": "Push-up variations",
+     "kind": "accessory",
+     "sets": 3,
+     "reps": "10-15"
+    },
+    {
+     "name": "Side plank with row/reach",
+     "kind": "core",
+     "sets": 3,
+     "reps": "8/side",
+     "pool": [
+      "Hanging knee raise to hollow"
+     ]
+    }
+   ]
+  }
+ ],
+ "library": {
+  "main lifts": [
+   {
+    "name": "Back squat",
+    "pattern": "squat",
+    "quality": "strength",
+    "equipment": [
+     "barbell",
+     "rack"
+    ],
+    "cues": "Brace first, sit between the hips, drive the floor away.",
+    "why": "Whole-leg strength."
+   },
+   {
+    "name": "Barbell bench",
+    "pattern": "horizontal push",
+    "quality": "strength",
+    "equipment": [
+     "barbell",
+     "bench"
+    ],
+    "cues": "Shoulder blades back and down, bar to lower chest, feet planted.",
+    "why": "Pressing strength."
+   },
+   {
+    "name": "Trap bar deadlift",
+    "pattern": "hinge",
+    "quality": "strength",
+    "equipment": [
+     "trap bar"
+    ],
+    "cues": "Hips between squat and hinge, push the floor, lock out tall.",
+    "why": "Heavy pull that is easier to learn than a straight bar."
+   },
+   {
+    "name": "Overhead press",
+    "pattern": "vertical push",
+    "quality": "strength",
+    "equipment": [
+     "barbell"
+    ],
+    "cues": "Squeeze the glutes, move the head around the bar, finish overhead.",
+    "why": "Shoulder strength."
+   }
+  ],
+  "legs": [
+   {
+    "name": "Romanian deadlift",
+    "pattern": "hinge",
+    "quality": "strength",
+    "equipment": [
+     "barbell",
+     "dumbbells"
+    ],
+    "cues": "Hips back, bar close, stop when the back wants to round.",
+    "why": "Hamstrings and glutes."
+   },
+   {
+    "name": "Bulgarian split squat",
+    "pattern": "single leg",
+    "quality": "strength",
+    "equipment": [
+     "dumbbells",
+     "bench"
+    ],
+    "cues": "Drop straight down, push through the whole front foot.",
+    "why": "Evens out left and right."
+   },
+   {
+    "name": "Step-up",
+    "pattern": "single leg",
+    "quality": "strength",
+    "equipment": [
+     "dumbbells",
+     "box"
+    ],
+    "cues": "Do the work with the top leg, no push from the floor.",
+    "why": "Single-leg strength with little soreness."
+   },
+   {
+    "name": "Lateral lunge / skater squat",
+    "pattern": "single leg",
+    "quality": "strength",
+    "equipment": [
+     "dumbbells"
+    ],
+    "cues": "Sit into the hip, other leg long.",
+    "why": "Side-to-side strength."
+   },
+   {
+    "name": "Lying/seated leg curl machine",
+    "pattern": "knee flexion",
+    "quality": "muscle",
+    "equipment": [
+     "machine"
+    ],
+    "cues": "Slow on the way back.",
+    "why": "Hamstrings a hinge misses."
+   },
+   {
+    "name": "Slider/towel/swiss-ball leg curl",
+    "pattern": "knee flexion",
+    "quality": "muscle",
+    "equipment": [
+     "sliders or ball"
+    ],
+    "cues": "Hips stay up the whole time.",
+    "why": "Leg curl without a machine."
+   }
+  ],
+  "upper body": [
+   {
+    "name": "Chest-supported row",
+    "pattern": "horizontal pull",
+    "quality": "muscle",
+    "equipment": [
+     "bench",
+     "dumbbells"
+    ],
+    "cues": "Chest stays on the pad, elbows to the hips.",
+    "why": "Back work that spares the lower back."
+   },
+   {
+    "name": "Ring rows / inverted rows",
+    "pattern": "horizontal pull",
+    "quality": "muscle",
+    "equipment": [
+     "rings or bar"
+    ],
+    "cues": "Body in one line, chest to the hands.",
+    "why": "Row anywhere, easy to scale."
+   },
+   {
+    "name": "Neutral-grip lat pulldown / heavy cable row",
+    "pattern": "vertical pull",
+    "quality": "muscle",
+    "equipment": [
+     "cable"
+    ],
+    "cues": "Shoulders down first, then pull.",
+    "why": "Lats."
+   },
+   {
+    "name": "Weighted pull-up",
+    "pattern": "vertical pull",
+    "quality": "strength",
+    "equipment": [
+     "bar",
+     "belt"
+    ],
+    "cues": "Full hang, chin over the bar, no swing.",
+    "why": "Upper-body pulling strength."
+   },
+   {
+    "name": "Landmine press",
+    "pattern": "vertical push",
+    "quality": "strength",
+    "equipment": [
+     "barbell",
+     "landmine"
+    ],
+    "cues": "Lean in, press up and forward.",
+    "why": "Pressing that is easier on cranky shoulders."
+   },
+   {
+    "name": "Push-up variations",
+    "pattern": "horizontal push",
+    "quality": "muscle",
+    "equipment": [
+     "none"
+    ],
+    "cues": "Ribs down, body in one line.",
+    "why": "Pressing volume anywhere."
+   },
+   {
+    "name": "Face pull + external rotation",
+    "pattern": "rear shoulder",
+    "quality": "muscle",
+    "equipment": [
+     "cable or band"
+    ],
+    "cues": "Pull to the eyebrows, thumbs back.",
+    "why": "Balances out the pressing."
+   }
+  ],
+  "core": [
+   {
+    "name": "Dead bug",
+    "pattern": "anti-extension",
+    "quality": "control",
+    "equipment": [
+     "none"
+    ],
+    "cues": "Low back stays on the floor.",
+    "why": "Bracing you can feel."
+   },
+   {
+    "name": "Pallof press",
+    "pattern": "anti-rotation",
+    "quality": "control",
+    "equipment": [
+     "cable or band"
+    ],
+    "cues": "Press out and don't let it turn you.",
+    "why": "Resists twisting."
+   },
+   {
+    "name": "Ab wheel / barbell rollout",
+    "pattern": "anti-extension",
+    "quality": "strength",
+    "equipment": [
+     "wheel"
+    ],
+    "cues": "Ribs down, only go as far as the back stays flat.",
+    "why": "Hard core strength."
+   },
+   {
+    "name": "Hollow-body hold",
+    "pattern": "anti-extension",
+    "quality": "control",
+    "equipment": [
+     "none"
+    ],
+    "cues": "Low back pressed down, bend the knees to make it easier.",
+    "why": "Full-body tension."
+   },
+   {
+    "name": "Hanging knee raise to hollow",
+    "pattern": "trunk flexion",
+    "quality": "strength",
+    "equipment": [
+     "bar"
+    ],
+    "cues": "Curl the hips, no swing.",
+    "why": "Abs and grip."
+   },
+   {
+    "name": "Side plank with row/reach",
+    "pattern": "anti-side-bend",
+    "quality": "control",
+    "equipment": [
+     "cable or band"
+    ],
+    "cues": "Hips high, move slowly.",
+    "why": "Obliques and hips."
+   },
+   {
+    "name": "Suitcase carry",
+    "pattern": "carry",
+    "quality": "strength",
+    "equipment": [
+     "dumbbell"
+    ],
+    "cues": "Walk tall, don't lean.",
+    "why": "Grip and obliques."
+   }
+  ],
+  "power": [
+   {
+    "name": "Box jump",
+    "pattern": "jump",
+    "quality": "power",
+    "equipment": [
+     "box"
+    ],
+    "cues": "Jump high, land soft, step down.",
+    "why": "Explosive legs, easy landings."
+   },
+   {
+    "name": "Broad jump",
+    "pattern": "jump",
+    "quality": "power",
+    "equipment": [
+     "none"
+    ],
+    "cues": "Swing the arms, stick the landing.",
+    "why": "Horizontal power."
+   },
+   {
+    "name": "Kettlebell swing",
+    "pattern": "hinge",
+    "quality": "power",
+    "equipment": [
+     "kettlebell"
+    ],
+    "cues": "Snap the hips, arms are ropes.",
+    "why": "Hip power and conditioning."
+   }
+  ]
+ }
+}

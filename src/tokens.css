@@ -1,0 +1,38 @@
+/* HQ instrument panel tokens. Warm neutral gray, one amber signal, status dots for state.
+   Dark is the default, light is :root[data-theme="light"] (set by theme.js before first paint).
+   Green = running or fine, amber = needs you or now (the one signal color), red = alerts only. */
+:root {
+  --ground: #161412; --raised: #1c1a17; --surface: #211f1b; --line: #35312b;
+  --glass-1: rgba(236,230,218,.05); --glass-2: rgba(236,230,218,.08); --glass-3: rgba(236,230,218,.12);
+  --glass-4: rgba(236,230,218,.20); --glass-5: rgba(236,230,218,.34);
+  --ink: #ece6da; --ink-2: #cfc8bb; --ink-3: #a8a194; --muted: #8d867a; --faint: #6b655b;
+  --accent: #ece6da; --accent-ink: #161412; --accent-text: #ece6da;
+  --sig: #f0a63a; --sig-bg: rgba(240,166,58,.10); --sig-ink: #161412;
+  --info: #9db4cc; --info-fill: #4e6a87; --ok: #6fb07f; --warn: #f0a63a; --danger: #e5574b;
+  --ok-fill: #2f6b3f; --danger-fill: #a8281f; --neutral-fill: #3a3631;
+
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --r-bar: 2px; --r-chip: 3px; --r-card: 4px; --r-pill: 4px; --r-panel: 6px; --r-round: 999px;
+
+  --t-fast: 120ms; --t-base: 120ms; --t-slow: 200ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1); --ease-in-out: cubic-bezier(.4,0,.2,1);
+  color-scheme: dark;
+}
+.light, :root[data-theme="light"] {
+  --ground: #e9e5dc; --raised: #f4f1ea; --surface: #faf8f3; --line: #c9c3b6;
+  --glass-1: rgba(29,27,24,.04); --glass-2: rgba(29,27,24,.07); --glass-3: rgba(29,27,24,.10);
+  --glass-4: rgba(29,27,24,.16); --glass-5: rgba(29,27,24,.30);
+  --ink: #1d1b18; --ink-2: #3a362f; --ink-3: #55504a; --muted: #6f695e; --faint: #8f897d;
+  --accent: #1d1b18; --accent-ink: #f4f1ea; --accent-text: #1d1b18;
+  --sig: #b86f00; --sig-bg: rgba(184,111,0,.12); --sig-ink: #fff;
+  --info: #2c5d8f; --info-fill: #3b6a9c; --ok: #2f7d46; --warn: #a35f00; --danger: #b8281e;
+  --ok-fill: #2f7d46; --danger-fill: #b8281e; --neutral-fill: #6f695e;
+  color-scheme: light;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; }
+}

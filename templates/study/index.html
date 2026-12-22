@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}</title>
+<style>
+  #exams { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .exam { position: relative; padding: 12px; }
+  .exam b { display: block; font-size: 28px; line-height: 1.1; font-weight: 600; }
+  .exam button { position: absolute; top: 4px; right: 4px; }
+  .conf { min-width: 92px; }
+  .c0 { color: var(--danger); border-color: var(--danger); } .c1 { color: var(--sig); border-color: var(--sig); }
+  .c2 { color: var(--info); border-color: var(--info); } .c3 { color: var(--ok); border-color: var(--ok); }
+  .cols { margin-top: 16px; }
+  @media (max-width: 480px) { #topics .item { flex-wrap: wrap; } #topics .grow { flex-basis: 100%; } }
+  form { margin-top: 12px; }
+</style>
+</head>
+<body>
+<section class="card">
+  <h2>Exams</h2>
+  <div id="exams"></div>
+  <form id="add-exam" class="row">
+    <input class="grow" name="name" placeholder="Exam" aria-label="Exam name" required maxlength="80">
+    <input type="date" name="date" aria-label="Exam date" required>
+    <button class="primary">Add</button>
+  </form>
+</section>
+<div class="cols">
+  <section class="card">
+    <h2>Topics, weakest first</h2>
+    <p class="muted small">Tap the level to change it. Quiz me opens a chat with the question typed in.</p>
+    <div id="topics"></div>
+    <form id="add-topic" class="row">
+      <input class="grow" name="name" placeholder="Topic" aria-label="Topic" required maxlength="120">
+      <input class="grow" name="course" placeholder="Course" aria-label="Course" list="courses" maxlength="60">
+      <datalist id="courses"></datalist>
+      <button class="primary">Add</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>What I got wrong</h2>
+    <div id="misses"></div>
+    <form id="add-miss" class="stack">
+      <input name="what" placeholder="The question or step you missed" aria-label="What you missed" required maxlength="400">
+      <input name="why" placeholder="Why, and the fix" aria-label="Why" maxlength="400">
+      <div class="row"><select class="grow" name="topic" id="miss-topic" aria-label="Topic"></select><button class="primary">Log it</button></div>
+    </form>
+  </section>
+</div>
+<script>
+const { h } = hq, $ = (id) => document.getElementById(id);
+const LEVEL = ["Lost", "Shaky", "OK", "Solid"];
+let D = null;
+const save = () => { draw(); return hq.save("study", D); };
+const x = (label, f) => h("button", { class: "quiet", "aria-label": "Delete " + label, onclick: () => { f(); save(); } }, "✕");
+
+function quiz(t) {
+  const miss = D.misses.filter((m) => m.topic === t.id && !m.fixed).slice(-8);
+  hq.chat("Quiz me on " + t.name + (t.course ? " (" + t.course + ")" : "") + ". I'd call myself \"" + LEVEL[t.conf].toLowerCase() + "\" on it. One question at a time, start at that level and get harder. Wait for my answer, grade it, and teach what I miss before the next one."
+    + (miss.length ? "\n\nMistakes I logged on this topic, so test these too:\n" + miss.map((m) => "- " + m.what + (m.why ? " (" + m.why + ")" : "")).join("\n") : ""));
+}
+function draw() {
+  const exams = [...D.exams].sort((a, b) => a.date.localeCompare(b.date));
+  $("exams").replaceChildren(...(exams.length ? exams.map((e) => {
+    const n = hq.daysUntil(e.date);
+    return h("div", { class: "card exam" }, x(e.name, () => { D.exams = D.exams.filter((y) => y !== e); }), h("b", {}, n < 0 ? "Done" : n === 0 ? "Today" : n), h("div", { class: "small muted" }, n > 0 ? (n === 1 ? "day" : "days") : " "), h("div", {}, e.name), h("div", { class: "small muted" }, hq.niceDay(e.date)));
+  }) : [h("p", { class: "empty" }, "No exams yet.")]));
+
+  const topics = [...D.topics].sort((a, b) => a.conf - b.conf || (a.course || "").localeCompare(b.course || "") || a.name.localeCompare(b.name));
+  $("topics").replaceChildren(...(topics.length ? topics.map((t) => h("div", { class: "item" },
+    h("div", { class: "grow" }, t.name, t.course && h("div", { class: "small muted" }, t.course)),
+    h("button", { class: "conf c" + t.conf, "aria-label": t.name + ": " + LEVEL[t.conf] + ". Change", onclick: () => { t.conf = (t.conf + 1) % 4; save(); } }, LEVEL[t.conf]),
+    h("button", { onclick: () => quiz(t) }, "Quiz me"),
+    x(t.name, () => { D.topics = D.topics.filter((y) => y !== t); }))) : [h("p", { class: "empty" }, "Add the topics on your next exam.")]));
+  $("courses").replaceChildren(...[...new Set(D.topics.map((t) => t.course).filter(Boolean))].map((c) => h("option", { value: c })));
+  const keep = $("miss-topic").value;
+  $("miss-topic").replaceChildren(h("option", { value: "" }, "No topic"), ...topics.map((t) => h("option", { value: t.id }, t.name)));
+  $("miss-topic").value = topics.some((t) => t.id === keep) ? keep : "";
+
+  const misses = [...D.misses].reverse().sort((a, b) => a.fixed - b.fixed);
+  $("misses").replaceChildren(...(misses.length ? misses.map((m) => {
+    const t = D.topics.find((y) => y.id === m.topic);
+    return h("div", { class: "item" },
+      h("input", { type: "checkbox", checked: m.fixed, "aria-label": "Fixed: " + m.what, onchange: () => { m.fixed = !m.fixed; save(); } }),
+      h("div", { class: "grow" }, h("div", { class: m.fixed ? "done" : "" }, m.what), m.why && h("div", { class: "small muted" }, m.why)),
+      t && h("span", { class: "chip" }, t.name), x(m.what, () => { D.misses = D.misses.filter((y) => y !== m); }));
+  }) : [h("p", { class: "empty" }, "Nothing logged. Every miss you write down is a point next time.")]));
+}
+const form = (id, f) => $(id).addEventListener("submit", (e) => { e.preventDefault(); f(Object.fromEntries(new FormData(e.target))); e.target.reset(); save(); });
+form("add-exam", (v) => D.exams.push({ id: hq.id(), name: v.name.trim(), date: v.date }));
+form("add-topic", (v) => D.topics.push({ id: hq.id(), name: v.name.trim(), course: v.course.trim(), conf: 0 }));
+form("add-miss", (v) => D.misses.push({ id: hq.id(), what: v.what.trim(), why: v.why.trim(), topic: v.topic, on: hq.day(), fixed: false }));
+hq.live("study", (v) => { D = Object.assign({ exams: [], topics: [], misses: [] }, v); draw(); });
+</script>
+</body>
+</html>

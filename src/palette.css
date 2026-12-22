@@ -1,0 +1,26 @@
+/* Ctrl+K palette. Hairline box, mono kind tags, one selected row. */
+.pal { position: fixed; inset: 0; z-index: 50; background: rgba(10,9,8,.55); display: flex; justify-content: center; align-items: flex-start; padding: min(14vh, 120px) var(--s-3) var(--s-3); }
+.pal[hidden] { display: none; }
+:root[data-theme="light"] .pal { background: rgba(29,27,24,.30); }
+.pal-box { width: 100%; max-width: 600px; max-height: min(520px, 76vh); display: flex; flex-direction: column; background: var(--raised); border: 1px solid var(--glass-5); border-radius: var(--r-panel); overflow: hidden; }
+.pal-top { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3); border-bottom: 1px solid var(--line); }
+.pal-top svg { width: 16px; height: 16px; color: var(--muted); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pal-top input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--ink); font: 15px var(--font-ui); padding: 14px 0; }
+.pal-top input::placeholder { color: var(--faint); }
+.pal-count { font: 11px var(--font-mono); color: var(--muted); }
+.pal-list { list-style: none; margin: 0; padding: 4px; overflow-y: auto; flex: 1; min-height: 0; }
+.pal-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; padding: 8px 10px; min-height: 36px; border-radius: var(--r-card); cursor: pointer; border-left: 2px solid transparent; }
+.pal-row.on { background: var(--glass-3); border-left-color: var(--sig); }
+.pal-kind { font: 500 10px var(--font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.pal-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; }
+.pal-h { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: 11px var(--font-mono); max-width: 220px; }
+.pal-empty { padding: var(--s-4); color: var(--muted); font-size: 13px; }
+.pal-foot { display: flex; gap: var(--s-4); padding: 8px var(--s-3); border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.pal-foot kbd { font: 500 10px var(--font-mono); border: 1px solid var(--line); border-radius: 2px; padding: 0 4px; margin-right: 4px; color: var(--ink-3); }
+@media (max-width: 560px) {
+  .pal { padding-top: var(--s-4); }
+  .pal-row { grid-template-columns: 1fr auto; row-gap: 0; min-height: 44px; }
+  .pal-kind { grid-column: 1 / 3; }
+  .pal-h { max-width: 140px; }
+  .pal-foot span:nth-child(1) { display: none; }
+}

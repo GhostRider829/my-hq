@@ -1,0 +1,20 @@
+/* Profile switcher: always-visible badge in the rail, a menu, a confirm dialog. */
+.prof-btn { width: 52px; padding: 4px 2px; border-radius: var(--r-pill); color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; margin-bottom: var(--s-2); background: var(--glass-1); }
+.prof-btn:hover { background: var(--glass-2); }
+.prof-btn .pf-dot { width: 22px; height: 22px; border-radius: var(--r-round); background: var(--accent); color: var(--accent-ink); font: 800 12px var(--font-ui); display: grid; place-items: center; }
+.prof-btn .pf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.prof-guest .prof-btn { background: rgba(255,159,67,.18); color: var(--warn); }
+body.prof-guest .prof-btn .pf-dot { background: var(--warn); }
+#prof-strip { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--warn); z-index: 30; pointer-events: none; }
+.prof-menu { position: fixed; z-index: 25; min-width: 200px; max-width: calc(100vw - 16px); background: var(--raised); border-radius: var(--r-card); padding: 4px; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.prof-menu .pm-h { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; }
+.prof-menu button { text-align: left; padding: 8px 10px; border-radius: var(--r-chip); color: var(--ink-2); display: flex; justify-content: space-between; gap: var(--s-3); font-size: 13px; }
+.prof-menu button:hover { background: var(--glass-2); }
+.prof-menu button.on { color: var(--ink); background: var(--glass-1); }
+.prof-menu .pm-tag { color: var(--warn); font-size: 11px; }
+.prof-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: var(--s-4); z-index: 40; }
+.prof-modal .pf-box { background: var(--raised); border-radius: var(--r-panel); padding: var(--s-5); width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: var(--s-3); }
+.prof-modal h2 { margin: 0; font-size: 18px; }
+.prof-modal p { margin: 0; color: var(--ink-3); font-size: 13px; line-height: 1.45; }
+.prof-modal .pf-row { display: flex; gap: var(--s-2); justify-content: flex-end; flex-wrap: wrap; }
+.prof-modal .pf-err { color: var(--danger); font-size: 13px; }
