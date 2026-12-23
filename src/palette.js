@@ -49,6 +49,7 @@
     add("Action", "Close finished chats", "Ctrl+Shift+W, they stay in Sessions", () => { go("talk"); app.closeFinished(); });
     const light = window.HQTheme && window.HQTheme.effective() === "light";
     add("Action", light ? "Switch to dark theme" : "Switch to light theme", "Theme", () => window.HQTheme.toggle());
+    if (window.Intro) add("Action", "What HQ can do for you", "The first page again", () => window.Intro.open());
     const own = window.CustomTabs;
     if (own) {
       add("Action", "Make a new tab", "Describe it, Claude builds it", () => own.create());

@@ -286,7 +286,8 @@
     return { el: w, box, close };
   }
 
-  async function create() {
+  // `pre` fills the form in. As a click handler this gets the event, which has neither field.
+  async function create(pre) {
     if (!S.templates.length) await refresh();
     const m = modal("New tab"), box = m.box;
     const lab = (f, t) => { const l = el("label", "lbl", t); l.htmlFor = f; return l; };
@@ -327,6 +328,7 @@
     row.append(btn("pill ghost", "Cancel", m.close), go);
     box.append(lab("ct-n", "Name"), name, el("div", "lbl", "Start from"), pick, lab("ct-d", "What should it do?"), desc, note, err, row);
     name.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); make(); } });
+    if (pre && pre.description) { name.value = pre.name || ""; desc.value = pre.description; }
     hint();
     name.focus();
   }

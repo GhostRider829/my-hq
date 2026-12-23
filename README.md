@@ -4,7 +4,7 @@ A desktop home for [Claude Code](https://code.claude.com/docs). Talk to it in a 
 
 ![A tab of your own next to the built-in ones](docs/img/tab-planner.png)
 
-It is a small native app (Tauri, plain HTML/CSS/JS, no telemetry, no account of its own). It uses the Claude login you already have. MIT licensed.
+It is a small native app (Tauri, plain HTML/CSS/JS, no telemetry, no account of its own). It uses the Claude login you already have. MIT licensed. Made by Eddie Acosta.
 
 ## What is in it
 
@@ -23,7 +23,9 @@ It is a small native app (Tauri, plain HTML/CSS/JS, no telemetry, no account of 
 
 1. **Install Claude Code and sign in.** In PowerShell: `irm https://claude.ai/install.ps1 | iex`, then run `claude` once and log in. You need a Claude plan that includes Claude Code.
 2. **Download the My HQ installer from [the latest release](https://github.com/GhostRider829/my-hq/releases/latest) and run it.** `x64` for most computers, `arm64` for Snapdragon ones. Windows may say "Windows protected your PC" because the app is not signed: press **More info**, then **Run anyway**. If you would rather not trust a file, build it yourself (below).
-3. Open My HQ. If it cannot find Claude Code, or you are not signed in, Talk says so at the top. The path can be set in **System**.
+3. Open My HQ. The first page shows five things you could hand off: pick one and try it, or skip. (System has it again later.) If it cannot find Claude Code, or you are not signed in, Talk says so at the top. The path can be set in **System**.
+
+![The first page: five things you could hand off, with an example of each](docs/img/intro.png)
 
 The installers have never been run on a clean computer. The app itself has been tested, the installing has not. If yours fails, please open an issue and say what it showed.
 
@@ -91,4 +93,4 @@ cd src-tauri && cargo test --release
 
 ## Credits
 
-Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA 4.0, the rest public domain). My HQ is not made or endorsed by Anthropic.
+Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA 4.0, the rest public domain). The local server is [tiny_http](https://github.com/tiny-http/tiny-http) 0.12.0 with one fix, in `src-tauri/vendor/tiny_http` (MIT or Apache 2.0). My HQ is not made or endorsed by Anthropic.

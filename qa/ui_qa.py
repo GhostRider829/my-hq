@@ -85,6 +85,7 @@ try:
         # Never test somebody's real HQ by accident.
         home = pg.evaluate("HQ.call('ustabs.list')")["dir"]
         if pathlib.Path(home).resolve() != (H / "tabs").resolve(): raise SystemExit("not my test server: " + home)
+        check("the first page greets a new computer", pg.is_visible("#intro")); pg.click("#intro-skip"); check("Skip closes it", pg.locator("#intro").count() == 0)
         pg.screenshot(path=OUT / "talk-1280.png")
         for p in ("talk", "projects", "fitness", "usage", "system"):
             pg.click(f'.nav[data-pane="{p}"]'); pg.wait_for_timeout(700)
@@ -189,7 +190,7 @@ try:
         n = row("tab:my-board").locator("input.field"); n.fill("Posts"); n.press("Tab"); pg.wait_for_timeout(900); check("rename", "Posts" in pg.inner_text(".rail"))
         row("tab:my-tracker").locator(".ct-del").click(); check("remove asks twice", "Really" in row("tab:my-tracker").inner_text()); row("tab:my-tracker").locator(".ct-del").click(); pg.wait_for_timeout(900)
         check("removed and kept in the trash", "tab:my-tracker" not in rail() and any((H / "tabs/.trash").iterdir()))
-        pg.reload(); pg.wait_for_timeout(1500); check("order and hidden survive a reload", "fitness" not in rail() and rail().index("tab:my-planner") == after.index("tab:my-planner") - 1, rail())
+        pg.reload(); pg.wait_for_timeout(1500); check("the first page stays away after a reload", pg.locator("#intro").count() == 0); check("order and hidden survive a reload", "fitness" not in rail() and rail().index("tab:my-planner") == after.index("tab:my-planner") - 1, rail())
         pg.click('.nav[data-pane="system"]'); pg.click("#btn-tabs-edit"); row("fitness").locator("input[type=checkbox]").check(); pg.wait_for_timeout(400); pg.click(".ct-modal >> text=Done")
 
         print("palette"); pg.keyboard.press("Control+k"); pg.keyboard.type("planner"); pg.wait_for_timeout(300); pg.keyboard.press("Enter"); pg.wait_for_timeout(700); check("Ctrl+K opens a tab of your own", pg.evaluate("HQApp.all.pane") == "tab:my-planner")
@@ -208,7 +209,7 @@ try:
         ctx = b.new_context(viewport={"width": 400, "height": 800}, has_touch=True, is_mobile=True, device_scale_factor=2)
         ph = ctx.new_page(); ph.goto(f"http://127.0.0.1:{B}/pair?c=WRONG"); ph.click("button"); check("a wrong code is refused, and says so", "not right" in ph.inner_text("body"), ph.inner_text("body"))
         ph.goto(f"http://127.0.0.1:{B}/pair?" + link.split("?")[1]); ph.screenshot(path=OUT / "pair-page-400.png"); ph.click("button"); ph.wait_for_timeout(2500)
-        check("the phone gets the whole HQ", ph.locator(".rail").count() == 1 and "Planner" in ph.inner_text(".rail"), ph.url)
+        check("no first page on a paired phone", ph.locator("#intro").count() == 0); check("the phone gets the whole HQ", ph.locator(".rail").count() == 1 and "Planner" in ph.inner_text(".rail"), ph.url)
         watch(ph, "phone")
         nav(ph, "tab:my-planner"); check("tabs work on the paired phone", "Read chapter 4" in frame(ph, "my-planner").inner_text("body"))
         nav(ph, "system"); check("a phone cannot manage phones", not ph.is_visible("#ph-sec")); check("a phone cannot change approvals or paths", ph.is_disabled("#approvals-mode") and ph.is_disabled("#btn-save-path")); ph.screenshot(path=OUT / "system-phone-400.png")
@@ -222,7 +223,7 @@ try:
 
         print("phone, 400 wide")
         m = b.new_page(viewport={"width": 400, "height": 800}, has_touch=True, is_mobile=True, device_scale_factor=2); watch(m, "narrow")
-        m.goto(f"http://127.0.0.1:{A}/"); m.wait_for_timeout(1500)
+        m.goto(f"http://127.0.0.1:{A}/"); m.wait_for_timeout(1500); m.click("#intro-skip")
         for p in ("talk", "projects", "fitness", "usage", "system", "tab:my-planner", "tab:my-study", "tab:my-board", "tab:my-blank"):
             nav(m, p); m.wait_for_timeout(600); noscroll(m, p); m.screenshot(path=OUT / (p.replace("tab:my-", "tab-") + "-400.png"))
         nav(m, "system"); m.click("#btn-tabs-new"); m.wait_for_selector(".ct-t"); noscroll(m, "new tab"); m.screenshot(path=OUT / "new-tab-400.png"); m.keyboard.press("Escape")
