@@ -33,4 +33,4 @@ That gives a draft address. Add `--prod` to make it live. Afterwards run `python
 
 ## When a new app version is released
 
-`install.ps1` always installs the newest release, so it needs no change. These parts of `site/index.html` are typed by hand: the three download links (search for `v1.1.0`) and the version and download size under "What you're installing".
+`install.ps1` always installs the newest release, so it needs no change. These parts of `site/index.html` are typed by hand: the three download links (search for `v1.1.1`) and the version and download size under "What you're installing".
