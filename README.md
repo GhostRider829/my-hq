@@ -1,5 +1,7 @@
 # My HQ
 
+**Website: https://ghostrider829.github.io/my-hq/**
+
 A desktop home for [Claude Code](https://code.claude.com/docs). Talk to it in a normal window instead of a terminal, run your projects, log your training, see your usage, and **add your own tabs by describing them**. All of it also works from your phone.
 
 ![A tab of your own next to the built-in ones](docs/img/tab-planner.png)
@@ -97,4 +99,4 @@ Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA
 
 ## Website
 
-The landing page lives in `site/` (plain HTML, no build step). Preview, test and publish steps: [docs/website/PUBLISHING.md](docs/website/PUBLISHING.md).
+The landing page is live at https://ghostrider829.github.io/my-hq/ and lives in `site/` (plain HTML, no build step). Preview, test and publish steps: [docs/website/PUBLISHING.md](docs/website/PUBLISHING.md).
