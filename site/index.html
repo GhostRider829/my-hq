@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My HQ: a desktop home for Claude Code</title>
+<meta name="description" content="Claude Code chats, projects, a training log and your plan limits in one free Windows app. Describe a tab and Claude builds it.">
+<meta name="theme-color" content="#0d0c0c">
+<meta property="og:title" content="My HQ: a desktop home for Claude Code">
+<meta property="og:description" content="Describe a tab and Claude builds it. Free, open source, for Windows.">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/heros-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bitcount.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="bar">
+  <a class="mark" href="#top">My HQ</a>
+  <nav aria-label="Sections"><a href="#handoff">Hand-offs</a><a href="#fitness">Fitness</a><a href="#phone">Phone</a><a href="#facts">Facts</a><a href="#install">Install</a><button type="button" id="motion">Pause motion</button></nav>
+</header>
+<main id="main">
+
+<section class="hero" id="top" data-ascii="folder bubble kettlebell phone lock" data-pal="home" data-at=".81 262" data-at-s=".7 176" data-size="12.5vw 230" data-field=".9">
+  <h1><span class="ln"><span>A desktop home</span></span> <span class="ln"><span>for <b class="dots">Claude Code</b></span></span></h1>
+  <div class="pitch">
+    <p>Your Claude chats, projects, training log and plan limits in one app. If something is missing, describe it and Claude builds you the tab.</p>
+    <a class="button" data-get href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.0/My-HQ_1.1.0_x64-setup.exe"><span>Download for Windows</span></a>
+    <p class="small">Free and open source. You need a Claude plan that includes Claude Code.</p>
+  </div>
+  <div class="stage">
+    <p class="stage-tab" id="stage-name">New tab</p>
+    <div class="stage-in">
+      <div class="hq" id="hq" data-ui>
+        <div class="rail" role="tablist" aria-label="Tabs in the demo" aria-orientation="vertical">
+          <b class="brand" aria-hidden="true">HQ</b>
+          <button type="button" role="tab" data-pane="talk" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Talk</span></button>
+          <span id="made" role="presentation"></span>
+          <button type="button" role="tab" data-pane="new" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New tab</span></button>
+        </div>
+        <div class="panes">
+          <form class="pane form" id="pane-new" novalidate>
+            <label for="tab-name">Name</label>
+            <input id="tab-name" maxlength="24" placeholder="Reading list" autocomplete="off">
+            <fieldset><legend>Start from</legend>
+              <label class="tpl"><input type="radio" name="tpl" value="planner" checked><span><b>Planner</b>Tasks with due dates, time blocks for the day, and a habit grid.</span></label>
+              <label class="tpl"><input type="radio" name="tpl" value="study"><span><b>Study</b>Topics by confidence, a log of what you got wrong, and exam countdowns.</span></label>
+              <label class="tpl"><input type="radio" name="tpl" value="board"><span><b>Board</b>Cards in columns with a checklist and a date.</span></label>
+              <label class="tpl"><input type="radio" name="tpl" value="tracker"><span><b>Tracker</b>A table with stages and deadlines.</span></label>
+            </fieldset>
+            <div class="go"><p id="tab-err" role="alert"></p><button type="submit" id="make">Make it</button></div>
+          </form>
+          <div class="pane talk" id="pane-talk" hidden>
+            <aside class="t-side" aria-label="Sessions">
+              <div class="t-row"><b>Sessions</b><button type="button" class="t-pill" id="t-new">New</button></div>
+              <div class="t-list" id="t-list"></div>
+            </aside>
+            <div class="t-chat">
+              <div class="t-tabs" id="t-tabs" role="group" aria-label="Open chats"></div>
+              <div class="t-head"><div><b id="t-title"></b><small><i class="t-dot" id="t-dot"></i><span id="t-run"></span></small></div><code id="t-folder"></code></div>
+              <div class="t-log" id="t-log" aria-live="polite"></div>
+              <form class="t-box" id="t-form">
+                <textarea id="t-input" rows="1" maxlength="600" placeholder="Message Claude" aria-label="Message"></textarea>
+                <div class="t-row"><button type="button" class="t-opt" id="t-mode" title="Approvals for this chat"></button><button type="button" class="t-opt" id="t-model" title="Model"></button><button class="t-send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+              </form>
+              <p class="t-foot">Sample chats. This page isn't connected to Claude.</p>
+            </div>
+          </div>
+          <div class="pane frames" id="pane-tab" hidden></div>
+        </div>
+      </div>
+      <noscript><img src="assets/shots/fitness-wide.webp" width="2560" height="1600" alt="The Fitness tab in My HQ"></noscript>
+    </div>
+  </div>
+  <p class="under">Make one and use it. These are the four starting tabs from the app, with sample entries. In the app you can also say what to change and Claude does it.</p>
+</section>
+
+<section class="sheet ink t-left" id="handoff">
+  <h2>Five things to hand off</h2>
+  <div class="body" data-ascii="bubble" data-pal="ink" data-band data-at=".2 .5" data-at-s=".3 .42" data-size="0 420">
+    <p class="lead">The app opens on this page the first time. Pick one and see how it goes.</p>
+    <div class="hand">
+      <div class="asks" role="tablist" aria-label="Things to hand off" aria-orientation="vertical"></div>
+      <div class="play">
+        <div class="scene" id="scene" data-ui role="tabpanel" aria-live="off">
+          <p class="me">Turn the notes in this folder into a two page study guide</p>
+          <p class="step">Read 6 files</p><p class="step">Wrote study-guide.md</p>
+          <p class="it">Done. It covers all six lectures. The three topics your notes barely touch are listed at the end.</p>
+        </div>
+        <p id="say">Claude works in a folder you choose. It reads, writes and runs things there, and shows you each step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet paper t-mid" id="fitness">
+  <h2>A training log with pictures</h2>
+  <div class="body">
+    <div class="cast" data-ascii="photo" data-pal="ink"></div>
+    <div class="wall" id="wall">
+      <figure><div class="two"><img src="assets/ex/front-box-jump-0.jpg" width="480" height="320" alt="Box jump, start position" loading="lazy"><img src="assets/ex/front-box-jump-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Box jump</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/barbell-full-squat-0.jpg" width="480" height="320" alt="Back squat, start position" loading="lazy"><img src="assets/ex/barbell-full-squat-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Back squat</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/trap-bar-deadlift-0.jpg" width="480" height="320" alt="Trap bar deadlift, start position" loading="lazy"><img src="assets/ex/trap-bar-deadlift-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Trap bar deadlift</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/pullups-0.jpg" width="480" height="320" alt="Pull-up, start position" loading="lazy"><img src="assets/ex/pullups-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Pull-up</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/sled-push-0.jpg" width="480" height="320" alt="Sled push, start position" loading="lazy"><img src="assets/ex/sled-push-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Sled push</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/medicine-ball-scoop-throw-0.jpg" width="480" height="320" alt="Scoop throw, start position" loading="lazy"><img src="assets/ex/medicine-ball-scoop-throw-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Scoop throw</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/overhead-slam-0.jpg" width="480" height="320" alt="Overhead slam, start position" loading="lazy"><img src="assets/ex/overhead-slam-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Overhead slam</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/romanian-deadlift-0.jpg" width="480" height="320" alt="Romanian deadlift, start position" loading="lazy"><img src="assets/ex/romanian-deadlift-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Romanian deadlift</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/one-arm-kettlebell-swings-0.jpg" width="480" height="320" alt="Kettlebell swing, start position" loading="lazy"><img src="assets/ex/one-arm-kettlebell-swings-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Kettlebell swing</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/plyo-push-up-0.jpg" width="480" height="320" alt="Plyo push-up, start position" loading="lazy"><img src="assets/ex/plyo-push-up-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Plyo push-up</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/standing-long-jump-0.jpg" width="480" height="320" alt="Broad jump, start position" loading="lazy"><img src="assets/ex/standing-long-jump-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Broad jump</figcaption></figure>
+      <figure><div class="two"><img src="assets/ex/rope-jumping-0.jpg" width="480" height="320" alt="Jump rope, start position" loading="lazy"><img src="assets/ex/rope-jumping-1.jpg" width="480" height="320" alt="" loading="lazy"></div><figcaption>Jump rope</figcaption></figure>
+    </div>
+    <div class="train">
+      <div class="train-t">
+        <p>Fitness starts with a four day program and a set logger, and 78 exercises have a photo of the start and the finish. Put in your maxes and it shows the target weight.</p>
+        <p>Shoulder sore? Tell Claude to swap the bench press, or have it write you a whole new program.</p>
+        <button type="button" class="link-btn" id="hold" aria-pressed="false">Pause the pictures</button>
+      </div>
+      <div class="day"><h3>Lower 1</h3><ul class="plain"><li>Box jump, <span class="nw">3 x 3</span></li><li>Back squat, <span class="nw">3 x 5</span></li><li>Romanian deadlift, <span class="nw">3 x 8</span></li><li>Bulgarian split squat, <span class="nw">3 x 8</span></li><li>Dead bug, <span class="nw">3 x 8</span></li></ul></div>
+      <div class="day"><h3>Upper 1</h3><ul class="plain"><li>Barbell bench, <span class="nw">3 x 5</span></li><li>Chest-supported row, <span class="nw">3 x 8-10</span></li><li>Overhead press, <span class="nw">3 x 8</span></li><li>Lat pulldown, <span class="nw">3 x 10</span></li><li>Face pull, <span class="nw">2 x 15</span></li></ul></div>
+      <div class="day"><h3>Lower 2</h3><ul class="plain"><li>Broad jump, <span class="nw">3 x 3</span></li><li>Trap bar deadlift, <span class="nw">3 x 5</span></li><li>Step-up, <span class="nw">3 x 8</span></li><li>Leg curl, <span class="nw">3 x 10</span></li><li>Suitcase carry, <span class="nw">3 x 30 m</span></li></ul></div>
+      <div class="day"><h3>Upper 2</h3><ul class="plain"><li>Weighted pull-up, <span class="nw">3 x 5-8</span></li><li>Overhead press, <span class="nw">3 x 6-8</span></li><li>Ring row, <span class="nw">3 x 10</span></li><li>Push-up, <span class="nw">3 x 10-15</span></li><li>Side plank, <span class="nw">3 x 8</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet amber t-right" id="phone">
+  <h2>Also on your phone</h2>
+  <div class="body phone" data-ascii="phone" data-pal="amber" data-band data-at=".8 .53" data-at-s=".7 .53" data-size="0 440">
+    <div class="shots">
+      <img data-reveal src="assets/shots/phone-planner.webp" width="780" height="1600" alt="A planner tab on a phone, with tasks, time blocks and habits" loading="lazy">
+      <img data-reveal src="assets/shots/phone-fitness.webp" width="780" height="1600" alt="The Fitness tab on a phone" loading="lazy">
+      <img data-reveal src="assets/shots/phone-study.webp" width="780" height="1600" alt="A study tab on a phone, with exam countdowns and topics" loading="lazy">
+    </div>
+    <div class="phone-t">
+      <p class="lead">Your computer does the work and your phone shows it, over Tailscale, a free private network between your own devices.</p>
+      <ol>
+        <li>Install Tailscale on both and sign in with the same account.</li>
+        <li>In My HQ, open System and turn on phone access.</li>
+        <li>Press Add a phone and scan the code. It works once, for ten minutes.</li>
+      </ol>
+      <p>Setup takes about ten minutes. After that the computer has to be on and awake. A paired phone can do everything you can do at the desk, so only pair your own.</p>
+      <p><a href="https://github.com/GhostRider829/my-hq/blob/main/docs/PHONE.md">Read the phone guide</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet blue t-left" id="tabs">
+  <h2>Tabs have to ask first</h2>
+  <div class="body asksfirst" data-ascii="lock" data-pal="blue" data-band data-at=".5 .52" data-at-s=".5 .52" data-size="0 420">
+    <div class="perm" data-ui id="perm">
+      <b id="perm-h">Ride weather asks for permission to:</b>
+      <ul><li><b>Send and get data from api.open-meteo.com</b><span>Whatever this tab can see could be sent there.</span></li>
+      <li><b>Ask Claude questions</b><span>Each one counts toward your Claude plan. No tools, no files.</span></li></ul>
+      <div class="perm-b"><button type="button" class="pri" data-perm="1">Allow</button><button type="button" data-perm="0">Not now</button></div>
+      <p id="perm-r" role="status">Try either one.</p>
+    </div>
+    <div class="perm-t">
+      <p class="lead">A tab is a folder with a web page in it, so a friend can send you theirs.</p>
+      <p>It runs locked in, with web requests blocked and no way into HQ or your files. Anything more, it has to list, and you say yes or no. If the list changes, it asks again.</p>
+      <p>There is one hole. The browser engine has a peer-to-peer feature (WebRTC) that can't be fully blocked, so a tab built to be hostile could still send out what it can read. Only give folders to tabs you trust.</p>
+      <p><a href="https://github.com/GhostRider829/my-hq/blob/main/docs/TABS.md">How to write a tab by hand</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet paper t-mid" id="facts">
+  <h2>What you're installing</h2>
+  <div class="body facts" data-ascii="floppy" data-pal="paper" data-band data-at=".14 .52" data-at-s=".28 .52" data-size="0 410">
+    <div><h3>The app</h3><dl><div class="fact"><dt>Price</dt><dd>Free</dd></div><div class="fact"><dt>License</dt><dd>MIT, all the code is on GitHub</dd></div><div class="fact"><dt>Version</dt><dd>1.1.0</dd></div><div class="fact"><dt>Download</dt><dd>7.4 MB</dd></div><div class="fact"><dt>Telemetry</dt><dd>None</dd></div><div class="fact"><dt>Account</dt><dd>None. It uses your Claude login</dd></div><div class="fact"><dt>Shortcut</dt><dd>Ctrl+K searches everything</dd></div></dl></div>
+    <div><h3>Where it runs</h3><dl><div class="fact"><dt>Windows on Intel or AMD</dt><dd>Yes</dd></div><div class="fact"><dt>Windows on Snapdragon</dt><dd>Has its own installer</dd></div><div class="fact"><dt>Phone</dt><dd>In the browser. Not tried on a real phone yet</dd></div><div class="fact"><dt>Mac and Linux</dt><dd>Nobody has run it there yet</dd></div></dl></div>
+    <div><h3>On your computer</h3><dl><div class="fact"><dt>Your data</dt><dd>A MyHQ folder in your home folder</dd></div><div class="fact"><dt>If you uninstall</dt><dd>Your data stays</dd></div><div class="fact"><dt>Local server</dt><dd>This computer only, and it needs a key</dd></div><div class="fact"><dt>Signed installer</dt><dd>No, so Windows will warn you</dd></div><div class="fact"><dt>Dictation</dt><dd>Optional, turned into text on your computer</dd></div></dl></div>
+  </div>
+</section>
+
+<section class="sheet grey t-right" id="questions">
+  <h2>Before you trust it</h2>
+  <div class="body faq" data-ascii="question" data-pal="paper" data-at=".16 .62" data-at-s=".72 120" data-size="13vw 210" data-field="0">
+    <p class="lead faq-l">It's a small app by one person that can run commands on your computer. These are the fair questions.</p>
+    <div class="tiles">
+<details name="faq" data-reveal open><summary><span>What can Claude do on my computer?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>It can change files and run commands. HQ starts on Auto, where routine work runs by itself and risky actions stop. You can switch to "Ask me every time" in System.</p></div></details>
+<details name="faq" data-reveal><summary><span>Does using it cost anything?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>The app is free. Chats count toward the Claude plan you already pay for, the same as they do in the terminal. The Usage tab shows how much is left and when it resets.</p></div></details>
+<details name="faq" data-reveal><summary><span>Why does Windows warn me?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>The installer isn't signed. Press More info, then Run anyway. If you'd rather not trust a file, the code and the build steps are on GitHub.</p></div></details>
+<details name="faq" data-reveal><summary><span>Is this made by Anthropic?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>No. Eddie Acosta made it, and Anthropic doesn't endorse it. It runs the Claude Code that's already on your computer.</p></div></details>
+<details name="faq" data-reveal><summary><span>What if I lose my phone?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>Open System, then Phone, and press Forget next to it. It's out at once. Remove it in Tailscale too.</p></div></details>
+<details name="faq" data-reveal><summary><span>What if it doesn't install?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>It hasn't been tried on a freshly set up computer, so that could happen. <a href="https://github.com/GhostRider829/my-hq/issues">Open an issue</a> and say what it showed.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sheet amber t-left" id="install">
+  <h2>Install it</h2>
+  <div class="body install" data-ascii="install" data-pal="amber" data-band data-at=".8 .5" data-at-s=".72 .5" data-size="0 410">
+    <div class="way">
+      <h3>One line does everything</h3>
+      <p>Open PowerShell, paste this and press Enter. It installs Claude Code if you don't have it, gets the right My HQ for your computer, checks the file, installs it and opens it. If you're new to Claude Code, you sign in once and you're done.</p>
+      <div class="cmd" id="cmd-box" hidden><pre><code id="cmd"></code></pre><button type="button" class="button" id="copy"><span>Copy</span></button></div>
+      <p class="small"><a href="install.ps1">Read the script first</a>. It's short.</p>
+    </div>
+    <div class="way" id="byhand">
+      <h3>Or download it</h3>
+      <p id="dl-note" role="status">Run the file. When Windows says it protected your PC, press More info, then Run anyway. You also need <a href="https://code.claude.com/docs">Claude Code</a>, signed in.</p>
+      <div class="dls"><a class="button" data-arch="x64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.0/My-HQ_1.1.0_x64-setup.exe"><span>Most computers</span></a><a class="button" data-arch="arm64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.0/My-HQ_1.1.0_arm64-setup.exe"><span>Snapdragon</span></a></div>
+      <p class="small"><a href="https://github.com/GhostRider829/my-hq/releases/latest">Release notes and SHA-256</a></p>
+    </div>
+  </div>
+  <footer>
+    <p>My HQ by Eddie Acosta</p>
+    <p class="f-links"><a href="https://github.com/GhostRider829/my-hq">GitHub</a><a href="https://github.com/GhostRider829/my-hq/blob/main/docs/TABS.md">Tab guide</a><a href="https://github.com/GhostRider829/my-hq/issues">Report a problem</a></p>
+    <p class="f-r">Exercise photos: <a href="https://github.com/yuhonas/free-exercise-db">free-exercise-db</a>, public domain</p>
+  </footer>
+</section>
+</main>
+<script src="seed.js"></script>
+<script src="site.js"></script>
+<script src="ascii.js"></script>
+</body>
+</html>

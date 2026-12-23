@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style>
+/* The look every custom tab starts with. HQ adds this file first, so a tab's own CSS wins.
+   Same names and values as HQ itself. Use the variables and light and dark both work. */
+:root {
+  --ground: #161412; --raised: #1c1a17; --surface: #211f1b; --line: #35312b;
+  --ink: #ece6da; --ink-2: #cfc8bb; --ink-3: #a8a194; --muted: #8d867a;
+  --sig: #f0a63a; --ok: #6fb07f; --danger: #e5574b; --info: #9db4cc;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --ground: #e9e5dc; --raised: #f4f1ea; --surface: #faf8f3; --line: #c9c3b6;
+  --ink: #1d1b18; --ink-2: #3a362f; --ink-3: #55504a; --muted: #6f695e;
+  --sig: #b86f00; --ok: #2f7d46; --danger: #b8281e; --info: #2c5d8f;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ground); }
+body { margin: 0 auto; padding: 24px; max-width: 1200px; background: var(--ground); color: var(--ink); font: 14px/1.5 var(--font); overflow-wrap: anywhere; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 16px; font-weight: 600; }
+h2 { font-size: 16px; margin: 0 0 8px; font-weight: 600; }
+h3 { font-size: 13px; margin: 16px 0 4px; font-weight: 600; color: var(--ink-3); }
+p { margin: 0 0 12px; }
+a { color: var(--info); }
+code, pre { font-family: var(--mono); font-size: 13px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+
+button { font: 500 13px var(--font); min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; flex: none; }
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+button.danger { color: var(--danger); }
+button.quiet { border-color: transparent; color: var(--ink-3); }
+button.quiet:hover { color: var(--ink); }
+input, select, textarea { font: 14px var(--font); min-height: 32px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); max-width: 100%; min-width: 0; }
+input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; accent-color: var(--ink-2); flex: none; margin: 0; }
+textarea { width: 100%; min-height: 72px; resize: vertical; }
+::placeholder { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--sig); outline-offset: 1px; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); }
+
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.grow { flex: 1 1 140px; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.empty { color: var(--muted); padding: 8px 0; margin: 0; }
+.chip { display: inline-block; font-size: 12px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink-3); white-space: nowrap; }
+.chip.warn { color: var(--sig); border-color: var(--sig); }
+.chip.ok { color: var(--ok); border-color: var(--ok); }
+.chip.bad { color: var(--danger); border-color: var(--danger); }
+.done { text-decoration: line-through; color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+
+/* Phones: bigger targets, and 16px fields so iOS does not zoom in. */
+@media (max-width: 820px) {
+  body { padding: 16px; }
+  button { min-height: 44px; min-width: 44px; }
+  input, select, textarea { min-height: 44px; font-size: 16px; }
+  input[type="checkbox"] { width: 24px; height: 24px; }
+}
+</style>
+<script>
+// The `hq` object every custom tab gets. HQ adds this file to the page by itself.
+// The tab runs in a sandboxed frame with no network. Everything below is a message to HQ, which
+// checks it against what you approved for this tab. The guide is CLAUDE.md in the tabs folder.
+(function () {
+  // Direct peer connections are the one kind of network the page's rules do not cover.
+  for (const k of ["RTCPeerConnection", "webkitRTCPeerConnection", "RTCDataChannel"]) { try { delete window[k]; } catch (e) { /* not there */ } }
+  let n = 0;
+  const waiting = new Map(), onTheme = [], onData = {}, tail = {};
+  const post = (m) => window.parent.postMessage(Object.assign({ hq: 1 }, m), "*");
+  const call = (op, args) => new Promise((ok, no) => {
+    const id = ++n;
+    waiting.set(id, [ok, no]);
+    post({ id, op, args: args || {} });
+  });
+
+  window.addEventListener("message", (e) => {
+    const m = e.data;
+    if (e.source !== window.parent || !m || m.hq !== 1) return;
+    if (m.id && waiting.has(m.id)) {
+      const [ok, no] = waiting.get(m.id);
+      waiting.delete(m.id);
+      if (m.error != null) no(new Error(m.error)); else ok(m.value);
+    } else if (m.event === "theme") {
+      document.documentElement.dataset.theme = hq.theme = m.theme;
+      onTheme.forEach((f) => f(m.theme));
+    } else if (m.event === "data") {
+      (onData[m.key] || []).forEach((f) => call("load", { key: m.key }).then(f));
+    }
+  });
+
+  // ---- days, as "YYYY-MM-DD" in the user's own time zone
+  const pad = (x) => String(x).padStart(2, "0");
+  const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parse = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+  const day = (offset, from) => { const d = from ? parse(from) : new Date(); d.setDate(d.getDate() + (offset || 0)); return ymd(d); };
+
+  const hq = window.hq = {
+    theme: document.documentElement.dataset.theme || "dark",
+    onTheme: (f) => { onTheme.push(f); },
+
+    // ---- this tab's own data, saved on the computer in data/<key>.json
+    load: (key) => call("load", { key }),
+    save(key, value) {
+      const v = value === undefined ? null : JSON.parse(JSON.stringify(value));
+      // One at a time per key, so a quick second save can never land before the first.
+      const p = (tail[key] || Promise.resolve()).catch(() => {}).then(() => call("save", { key, value: v }));
+      tail[key] = p;
+      return p;
+    },
+    // Runs f with the saved value now, and again whenever another device saves it.
+    live(key, f) {
+      (onData[key] = onData[key] || []).push(f);
+      return call("load", { key }).then(f);
+    },
+
+    // ---- needs a permission in tab.json
+    ask: (prompt, o) => call("ask", Object.assign({}, o, { prompt })),
+    files: {
+      list: (path) => call("files.list", { path }),
+      read: (path) => call("files.read", { path }),
+      write: (path, text) => call("files.write", { path, text }),
+    },
+    async fetch(url, o) {
+      const r = await call("fetch", Object.assign({}, o, { url }));
+      r.json = () => JSON.parse(r.text);
+      return r;
+    },
+
+    // ---- always allowed
+    // Opens Talk with this text typed in. The user reads it and sends it.
+    chat: (text) => call("chat", { text }),
+    // Links to websites work as normal <a href="https://...">. This is the same from code.
+    open: (url) => call("open", { url }),
+
+    // ---- small helpers
+    id: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    day,
+    daysUntil: (s) => Math.round((parse(s) - parse(day())) / 86400000),
+    niceDay: (s) => parse(s).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }),
+    // hq.h("button", { class: "primary", onclick: f }, "Save") builds an element. Text stays text.
+    h(tag, props, ...kids) {
+      const el = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (v == null || v === false) continue;
+        if (typeof v === "function") el[k.toLowerCase()] = v;
+        else if (k === "value" || k === "checked") el[k] = v;
+        else el.setAttribute(k, v === true ? "" : v);
+      }
+      el.append(...kids.flat(9).filter((x) => x != null && x !== false));
+      return el;
+    },
+  };
+
+  // A crash in the tab shows in HQ, with a button that hands it to Claude.
+  const crash = (m) => post({ op: "crash", text: String(m).slice(0, 1500) });
+  window.addEventListener("error", (e) => { if (e.message) crash(e.message + (e.lineno ? " (line " + e.lineno + ")" : "")); });
+  window.addEventListener("unhandledrejection", (e) => crash((e.reason && e.reason.message) || e.reason));
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (a && /^https?:/i.test(a.getAttribute("href"))) { e.preventDefault(); hq.open(a.href).catch(() => {}); }
+  });
+  // Ctrl+K belongs to HQ even while the cursor is in the tab.
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); post({ op: "palette" }); }
+  });
+  document.addEventListener("DOMContentLoaded", () => post({ op: "ready" }));
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner</title>
+<style>
+  .top { justify-content: space-between; margin-bottom: 16px; }
+  .time { font-family: var(--mono); font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .now { box-shadow: inset 2px 0 0 var(--sig); padding-left: 8px; }
+  .habits td, .habits th { padding: 4px 2px; text-align: center; }
+  .habits td:first-child, .habits th:first-child { text-align: left; }
+  .habits .today { color: var(--sig); }
+  .habits td:first-child { min-width: 64px; overflow-wrap: normal; }
+  .tick { width: 28px; min-width: 28px; min-height: 28px; padding: 0; }
+  .tick[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--ground); }
+  form { margin-top: 12px; }
+  @media (max-width: 480px) { .item { flex-wrap: wrap; } .item > .grow { flex: 1 1 calc(100% - 40px); overflow-wrap: normal; } .top, .top .row { flex-wrap: nowrap; } .top button { padding: 4px 8px; } }
+  @media (max-width: 820px) { .tick { width: 34px; min-width: 34px; min-height: 40px; } .habits td:first-child { max-width: 74px; } }
+</style>
+</head>
+<body>
+<div class="row top">
+  <span class="grow"></span>
+  <div class="row">
+    <button id="prev" aria-label="Day before">&lsaquo;</button>
+    <button id="today">Today</button>
+    <button id="next" aria-label="Day after">&rsaquo;</button>
+  </div>
+</div>
+<div class="cols">
+  <section class="card">
+    <h2>Tasks</h2>
+    <div id="tasks"></div>
+    <form id="add-task" class="row">
+      <input class="grow" name="text" placeholder="New task" aria-label="New task" required maxlength="300">
+      <input type="date" name="due" aria-label="Due date">
+      <button class="primary">Add</button>
+    </form>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <h2 id="day-title"></h2>
+      <div id="blocks"></div>
+      <form id="add-block" class="row">
+        <input type="time" name="start" aria-label="Starts" required>
+        <input type="time" name="end" aria-label="Ends">
+        <input class="grow" name="text" placeholder="What" aria-label="What" required maxlength="200">
+        <button class="primary">Add</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Habits this week</h2>
+      <div id="habits"></div>
+      <form id="add-habit" class="row">
+        <input class="grow" name="name" placeholder="New habit" aria-label="New habit" required maxlength="60">
+        <button>Add</button>
+      </form>
+    </section>
+  </div>
+</div>
+<script>
+const { h } = hq, $ = (id) => document.getElementById(id);
+let D = null, sel = hq.day();
+const save = () => { draw(); return hq.save("planner", D); };
+
+function task(t) {
+  const left = t.due ? hq.daysUntil(t.due) : null;
+  return h("div", { class: "item" },
+    h("input", { type: "checkbox", checked: t.done, "aria-label": "Done: " + t.text, onchange: () => { t.done = !t.done; t.doneOn = t.done ? hq.day() : null; save(); } }),
+    h("span", { class: "grow" + (t.done ? " done" : "") }, t.text),
+    t.due && !t.done && h("span", { class: "chip" + (left < 0 ? " bad" : left < 2 ? " warn" : "") }, left < 0 ? -left + "d late" : left === 0 ? "today" : left === 1 ? "tomorrow" : hq.niceDay(t.due)),
+    h("button", { class: "quiet", "aria-label": "Delete " + t.text, onclick: () => { D.tasks = D.tasks.filter((x) => x !== t); save(); } }, "✕"));
+}
+function draw() {
+  const open = D.tasks.filter((t) => !t.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  const done = D.tasks.filter((t) => t.done).sort((a, b) => String(b.doneOn).localeCompare(String(a.doneOn)));
+  $("tasks").replaceChildren(...(open.length ? open.map(task) : [h("p", { class: "empty" }, "Nothing to do.")]),
+    ...(done.length ? [h("details", { open: drawnOpen() }, h("summary", { class: "muted small" }, done.length + " done"), done.slice(0, 50).map(task),
+      h("button", { class: "quiet", onclick: () => { D.tasks = D.tasks.filter((t) => !t.done); save(); } }, "Clear done"))] : []));
+
+  $("day-title").textContent = sel === hq.day() ? "Today, " + hq.niceDay(sel) : hq.niceDay(sel);
+  const now = new Date().toTimeString().slice(0, 5);
+  const blocks = D.blocks.filter((b) => b.date === sel).sort((a, b) => a.start.localeCompare(b.start));
+  $("blocks").replaceChildren(...(blocks.length ? blocks.map((b) => h("div", { class: "item" + (sel === hq.day() && b.start <= now && now < (b.end || b.start) ? " now" : "") },
+    h("span", { class: "time" }, b.start + (b.end ? "-" + b.end : "")), h("span", { class: "grow" }, b.text),
+    h("button", { class: "quiet", "aria-label": "Delete " + b.text, onclick: () => { D.blocks = D.blocks.filter((x) => x !== b); save(); } }, "✕"))) : [h("p", { class: "empty" }, "No time blocked.")]));
+
+  const back = (new Date(sel + "T12:00").getDay() + 6) % 7;
+  const week = [0, 1, 2, 3, 4, 5, 6].map((i) => hq.day(i - back, sel));
+  $("habits").replaceChildren(D.habits.length ? h("div", { class: "scroll" }, h("table", { class: "habits" },
+    h("tr", {}, h("th", {}), week.map((d) => h("th", { class: d === hq.day() ? "today" : "" }, hq.niceDay(d).slice(0, 2))), h("th", {})),
+    D.habits.map((x) => h("tr", {}, h("td", {}, x.name), week.map((d) => {
+      const on = !!x.days[d];
+      return h("td", {}, h("button", { class: "tick", "aria-pressed": String(on), "aria-label": x.name + ", " + hq.niceDay(d), onclick: () => { if (on) delete x.days[d]; else x.days[d] = 1; save(); } }, on ? "✓" : ""));
+    }), h("td", {}, h("button", { class: "quiet tick", "aria-label": "Delete " + x.name, onclick: () => { D.habits = D.habits.filter((y) => y !== x); save(); } }, "✕")))))) : h("p", { class: "empty" }, "No habits yet."));
+}
+const drawnOpen = () => { const d = document.querySelector("#tasks details"); return !!d && d.open; };
+const form = (id, f) => $(id).addEventListener("submit", (e) => { e.preventDefault(); f(Object.fromEntries(new FormData(e.target))); e.target.reset(); save(); });
+form("add-task", (v) => D.tasks.push({ id: hq.id(), text: v.text.trim(), due: v.due || null, done: false }));
+form("add-block", (v) => D.blocks.push({ id: hq.id(), date: sel, start: v.start, end: v.end || null, text: v.text.trim() }));
+form("add-habit", (v) => D.habits.push({ id: hq.id(), name: v.name.trim(), days: {} }));
+$("prev").onclick = () => { sel = hq.day(-1, sel); draw(); };
+$("next").onclick = () => { sel = hq.day(1, sel); draw(); };
+$("today").onclick = () => { sel = hq.day(); draw(); };
+hq.live("planner", (v) => { D = Object.assign({ tasks: [], blocks: [], habits: [] }, v); draw(); });
+setInterval(() => D && draw(), 60000);
+</script>
+</body>
+</html>

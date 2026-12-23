@@ -25,6 +25,11 @@ jobs:
           npx tauri build --bundles nsis
           npx tauri build --bundles nsis --target aarch64-pc-windows-msvc
       - if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        name: hq-dev must not be in the release build
+        shell: bash
+        run: |
+          if find src-tauri/target -path '*release*' -name 'hq-dev.exe' | grep -q .; then echo "hq-dev.exe was built into the release"; exit 1; fi
+      - if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: my-hq-windows

@@ -5,7 +5,7 @@
   "scripts": {
     "tauri": "tauri",
     "build": "tauri build",
-    "dev-ui": "cd src-tauri && cargo run --bin hq-dev -- --port 1430 --root ../src"
+    "dev-ui": "cd src-tauri && cargo run --features dev-server --bin hq-dev -- --port 1430 --root ../src"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.4"

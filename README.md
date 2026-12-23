@@ -94,3 +94,7 @@ cd src-tauri && cargo test --release
 ## Credits
 
 Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA 4.0, the rest public domain). The local server is [tiny_http](https://github.com/tiny-http/tiny-http) 0.12.0 with one fix, in `src-tauri/vendor/tiny_http` (MIT or Apache 2.0). My HQ is not made or endorsed by Anthropic.
+
+## Website
+
+The landing page lives in `site/` (plain HTML, no build step). Preview, test and publish steps: [docs/website/PUBLISHING.md](docs/website/PUBLISHING.md).

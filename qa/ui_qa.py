@@ -1,6 +1,7 @@
 """Clicks through My HQ in a headless browser, against the real core in a throwaway home.
 
     python qa/ui_qa.py <hq-dev.exe> [folder for screenshots]
+    (build it first: cargo build --release --features dev-server --bin hq-dev)
 
 Needs: pip install playwright, playwright install chromium. Makes no Claude calls.
 """

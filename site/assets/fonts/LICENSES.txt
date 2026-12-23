@@ -1,0 +1,7 @@
+heros-400.woff2, heros-700.woff2
+TeX Gyre Heros, from the GUST e-foundry, cut down to the letters this page uses.
+GUST Font License: https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt
+
+bitcount.woff2
+Bitcount Prop Single by Petr van Blokland (TYPETR), cut down the same way.
+SIL Open Font License 1.1, see OFL-Bitcount.txt
