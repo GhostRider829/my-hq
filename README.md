@@ -2,7 +2,7 @@
 
 **Website: https://ghostrider829.github.io/my-hq/**
 
-A desktop home for [Claude Code](https://code.claude.com/docs). Talk to it in a normal window instead of a terminal, run your projects, log your training, see your usage, and **add your own tabs by describing them**. All of it also works from your phone.
+A desktop home for [Claude Code](https://code.claude.com/docs). Talk to it in a normal window instead of a terminal, run your projects, log your training, see your usage, and **add your own tabs by describing them**. It can also run on your phone over Tailscale (tested in a phone-sized browser, not yet on a real phone).
 
 ![A tab of your own next to the built-in ones](docs/img/tab-planner.png)
 
@@ -12,10 +12,11 @@ It is a small native app (Tauri, plain HTML/CSS/JS, no telemetry, no account of 
 
 | Tab | Does |
 |---|---|
-| **Talk** | Claude Code chats: several at once, model and effort pickers, attachments, images shown in the chat, approvals, question cards, search through old chats, continue any of them. |
+| **Talk** | Claude Code chats: several at once, model and effort pickers, attachments, images shown in the chat, approvals, question cards, search through old chats, continue any of them. Gemini models work too, through Google's Antigravity CLI. |
+| **Agents** | A channel for each area of work, with Claude or other command-line agents answering in it. Computer only, not the phone. |
 | **Projects** | Group chats with files and instructions. Add your code folders and start or open them with one click. |
 | **Fitness** | A training program with a set logger, week view, history and an exercise library with pictures. Swap in your own program, or tell Claude to write one. |
-| **Usage** | Your Claude plan limits, when they reset, and the settings new chats start with. |
+| **Usage** | Your Claude plan limits, when they reset, and the settings new chats start with. Cards for Codex and Gemini limits (not yet tried with signed-in accounts). |
 | **+** | Your own tabs. Pick a starting point (blank, planner, study, board, tracker), say what you want, and Claude builds it in front of you. |
 | **System** | Phone access, tab order, theme, approvals, paths. |
 
@@ -96,6 +97,10 @@ cd src-tauri && cargo test --release
 ## Credits
 
 Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA 4.0, the rest public domain). The local server is [tiny_http](https://github.com/tiny-http/tiny-http) 0.12.0 with one fix, in `src-tauri/vendor/tiny_http` (MIT or Apache 2.0). My HQ is not made or endorsed by Anthropic.
+
+## More from me
+
+[Notch for Windows](https://github.com/GhostRider829/notch-for-windows): approve Claude Code from the top of your screen. [Tapglass](https://github.com/GhostRider829/tapglass): your iPhone in a window on Windows (beta).
 
 ## Website
 
