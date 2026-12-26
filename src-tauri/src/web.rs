@@ -215,7 +215,7 @@ fn image(raw: &str) -> Option<(PathBuf, &'static str)> {
 /// program it starts, how approvals work, or what a tab may reach.
 fn local_only(cmd: &str) -> bool {
     let c = cmd.trim().to_lowercase();
-    c.starts_with("profile.set") || c.starts_with("phone.") || c.starts_with("config.set") || c.starts_with("ustabs.grant")
+    c.starts_with("profile.set") || c.starts_with("phone.") || c.starts_with("config.set") || c.starts_with("ustabs.grant") || c.starts_with("chan.") || (c.starts_with("agents.") && c != "agents.ready")
 }
 
 impl Web {
@@ -442,6 +442,7 @@ mod tests {
     #[test]
     fn phones_cannot_manage_phones() {
         assert!(local_only("phone.pair") && local_only(" Phone.off") && local_only("profile.set") && !local_only("profile.list") && !local_only("talk.send"));
+        assert!(local_only("chan.send") && local_only("agents.add") && !local_only("agents.ready"));
         assert!(local_only("config.set") && local_only("ustabs.grant") && !local_only("ustabs.list") && !local_only("status"));
     }
 

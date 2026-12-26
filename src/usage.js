@@ -1,4 +1,5 @@
 // HQ Usage pane. Numbers come from usage.get (Claude Code's own get_usage, no tokens spent).
+// Codex and Gemini come from usage.tool, one call each, so a slow one never delays Claude.
 // Anything Claude Code does not send is shown as "not reported", never as a zero.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -6,14 +7,18 @@
   const NA = '<span class="na">Not reported</span>';
   const EFFORT = { low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max" };
   const MODE = { auto: "Auto", ask: "Ask every time", manual: "Ask first", plan: "Plan" };
-  const S = window.UsageState = { data: null, err: "", busy: false, visible: false, poll: null, tick: null };
+  const TOOLS = [
+    { id: "codex", name: "Codex", out: "Run codex login in a terminal, then press Refresh." },
+    { id: "gemini", name: "Gemini (Antigravity)", out: "Run agy in a terminal, sign in with Google, then press Refresh." },
+  ];
+  const S = window.UsageState = { data: null, err: "", busy: false, tools: { codex: {}, gemini: {} }, visible: false, poll: null, tick: null };
 
   function left(ms) {
     const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
     return d ? d + " d " + h + " h" : h ? h + " h " + (m % 60) + " min" : m + " min";
   }
   function resets(iso) {
-    const t = Date.parse(iso || "");
+    const t = typeof iso === "number" ? iso : Date.parse(iso || "");
     if (!t) return "Reset time not reported";
     if (t <= Date.now()) return "Window has reset, refresh for the new number";
     const same = new Date(t).toDateString() === new Date().toDateString();
@@ -81,6 +86,40 @@
     if (!d.available) { $("us-err").hidden = false; $("us-err").textContent = S.err || "Claude Code answered, but without plan limits this time. Try Refresh."; }
   }
 
+  function toolCard(t) {
+    const s = S.tools[t.id], d = s.data;
+    const say = (big, note) => '<div class="us-big none">' + esc(big) + "</div>" + (note ? '<p class="us-note">' + esc(note) + "</p>" : "");
+    let body = "";
+    if (!d) body = s.err ? "" : say("Reading...");
+    else if (d.state === "not_installed") body = say("Not installed", "HQ did not find it on this computer.");
+    else if (d.state === "signed_out") body = say("Signed out", t.out);
+    else if (d.state === "api_key") body = say("No plan limits", "Signed in with an API key, which is billed per use.");
+    else {
+      body = d.windows.map((w) => {
+        const pct = w.pct == null ? null : Math.round(w.pct);
+        const cls = pct == null ? "" : pct >= 90 ? " crit" : pct >= 75 ? " warn" : "";
+        return '<div class="us-win' + cls + '"><div class="us-win-top"><span>' + esc(w.label) + "</span><b>" + (pct == null ? "Not reported" : pct + "% used") + "</b></div>" +
+          (pct == null ? "" : '<div class="us-bar" role="progressbar" aria-label="' + esc(t.name + " " + w.label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + Math.min(100, pct) + '%"></i></div>') +
+          '<div class="us-reset">' + esc(resets(w.resets_at)) + "</div></div>";
+      }).join("") || say("Not reported", "It answered without any limits.");
+      const c = d.credits;
+      if (c && (c.unlimited || c.has)) body += row("us-" + t.id + "-credits", "Credits", c.unlimited ? "Unlimited" : c.balance == null ? NA : esc(c.balance));
+    }
+    if (s.err) body = '<p class="us-tool-err" role="status">' + esc(s.err + (d ? " Showing the last good read." : "")) + "</p>" + body;
+    const plan = d && d.plan ? " / " + String(d.plan).replace(/_/g, " ") : "";
+    return '<section class="us-card" id="us-' + t.id + '"><div class="us-k">' + esc(t.name + plan) + "</div>" + body + "</section>";
+  }
+  function paintTools() { $("us-tools").innerHTML = TOOLS.map(toolCard).join(""); }
+  async function loadTool(t, force) {
+    const s = S.tools[t.id];
+    if (s.busy) return;
+    s.busy = true;
+    try { s.data = await HQ.call("usage.tool", { tool: t.id, force: !!force }); s.err = ""; }
+    catch (e) { s.err = String((e && e.message) || e); }
+    s.busy = false; paintTools();
+  }
+  function loadAll(force) { paintTools(); TOOLS.forEach((t) => loadTool(t, force)); return load(force); }
+
   async function load(force) {
     if (S.busy) return;
     S.busy = true; paint();
@@ -91,17 +130,17 @@
   function show() {
     S.visible = true;
     clearInterval(S.poll); clearInterval(S.tick);
-    S.poll = setInterval(() => { if (!document.hidden) load(); }, 120000);
-    S.tick = setInterval(() => { if (!document.hidden && !S.busy) paint(); }, 30000);
-    load();
+    S.poll = setInterval(() => { if (!document.hidden) loadAll(); }, 120000);
+    S.tick = setInterval(() => { if (!document.hidden && !S.busy) { paint(); paintTools(); } }, 30000);
+    loadAll();
   }
   function hide() { S.visible = false; clearInterval(S.poll); clearInterval(S.tick); }
 
-  $("us-refresh").addEventListener("click", () => load(true));
+  $("us-refresh").addEventListener("click", () => loadAll(true));
   $("us-body").addEventListener("click", (e) => {
     if (e.target.closest("#us-open")) HQ.openUrl("https://claude.ai/settings/usage");
     if (e.target.closest("#us-system")) window.HQApp.showPane("system");
   });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.visible) load(); });
-  window.Usage = { show, hide, load };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.visible) loadAll(); });
+  window.Usage = { show, hide, load: loadAll };
 })();

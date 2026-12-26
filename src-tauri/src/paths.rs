@@ -86,3 +86,9 @@ pub fn default_cwd() -> PathBuf {
 pub fn training_dir() -> PathBuf {
     env_dir("HQ_TRAINING_DIR").unwrap_or_else(|| hq_home().join("training"))
 }
+
+/// My HQ's own config folder (what Tauri calls app_config_dir): %APPDATA%\app.myhq.desktop.
+/// The hq-agent command line uses this to find the running app.
+pub fn config_dir_default() -> PathBuf {
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| home().join("AppData").join("Roaming")).join("app.myhq.desktop")
+}

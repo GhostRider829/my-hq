@@ -43,7 +43,7 @@ main { flex: 1; min-width: 0; display: flex; }
 .sess-head h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .sess-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 0 calc(-1 * var(--s-1)); padding: 0 var(--s-1); }
 .sess {
-  text-align: left; padding: 8px 10px; border-radius: var(--r-card); display: block; width: 100%;
+  flex: none; text-align: left; padding: 8px 10px; border-radius: var(--r-card); display: block; width: 100%;
   transition: background var(--t-fast) var(--ease-out);
 }
 .sess:hover { background: var(--glass-1); }
@@ -335,3 +335,16 @@ main { flex: 1; min-width: 0; display: flex; }
   .bp { padding: 0 6px; }
   .bb { width: 28px; }
 }
+
+/* outside agents: neutral on purpose, the name is what tells them apart */
+.abadge { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 16px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--glass-5); background: var(--glass-2); color: var(--ink-2); font: 600 10px/1 var(--font-mono); font-style: normal; }
+.msg.user .by { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 4px; color: var(--ink-3); font-size: 12px; }
+.msg.user.by-agent .bubble { background: transparent; border: 1px solid var(--glass-5); }
+.agent-chip { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 12px; }
+.agent-list { display: flex; flex-direction: column; }
+.agent { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--glass-1); }
+.agent-who { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.agent-n { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.agent-see { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+.row.wrap { flex-wrap: wrap; }
+@media (max-width: 640px) { .agent-chip { max-width: 30%; } }

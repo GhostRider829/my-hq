@@ -1,9 +1,13 @@
+pub mod acp;
+pub mod agents;
 pub mod attach;
 pub mod bridge;
+pub mod channels;
 pub mod core;
 pub mod devprojects;
 pub mod dictate;
 pub mod fitness;
+pub mod gemini;
 pub mod notch;
 pub mod paths;
 pub mod phone;
@@ -11,6 +15,7 @@ pub mod profiles;
 pub mod projects;
 pub mod sessions;
 pub mod usage;
+pub mod usage_more;
 pub mod ustabs;
 pub mod util;
 pub mod web;
@@ -197,6 +202,7 @@ pub fn run() {
             let hotkey = register_hotkey(&handle, &hq);
             hq.extra_status.lock().unwrap().insert("hotkey".into(), json!(hotkey));
             serve(&handle, &hq, events, &cfg_dir);
+            hq.allow_agents();
             app.manage(hq);
 
             // Tray: left click shows/hides, menu has Show and Quit.

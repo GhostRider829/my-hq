@@ -1,0 +1,53 @@
+/* Agents pane: channels on the left, the open channel on the right. Reuses Talk's classes
+   (.sessions, .sess, .chat, .msg, .card, .composer); only what is new lives here. */
+.ch-grp { display: flex; align-items: center; justify-content: space-between; padding: 16px 10px 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.ch-grp button { min-height: 24px; padding: 2px 10px; font-weight: 400; }
+.sess .sess-t .ch-hash { color: var(--faint); margin-right: 4px; }
+.ch-agent { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; font-size: 13px; color: var(--ink-2); text-align: left; background: none; border: 0; border-radius: var(--r-card); cursor: pointer; }
+.ch-agent:hover { background: var(--glass-1); }
+.ch-agent .ch-st { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.ch-by { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); margin: 0 0 4px; }
+.msg.user .ch-by { text-align: right; font-weight: 400; }
+.ch-top { margin: 0 auto 24px; }
+.ch-top h2 { font-size: 13px; font-weight: 600; color: var(--ink-3); margin: 0 0 6px; }
+.ch-top h2:not(:first-child) { margin-top: 24px; }
+.ch-row { display: grid; grid-template-columns: 10px 120px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.ch-row:hover .ch-n { text-decoration: underline; }
+.ch-row .ch-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-row .ch-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 13px; }
+.ch-row .ch-w { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.ch-from { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.ch-line { display: flex; align-items: center; gap: 12px; margin: 20px 0; font-size: 11px; color: var(--muted); }
+.ch-line::before, .ch-line::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.ch-note { font-size: 12px; color: var(--muted); margin: 8px 0; }
+.ch-note.bad { color: var(--danger); }
+#pane-agents textarea.ch-in { display: block; width: 100%; background: none; border: 0; outline: 0; resize: none; padding: 12px 14px 4px; color: var(--ink); font: inherit; line-height: 1.5; max-height: 40vh; }
+#pane-agents .box { position: relative; }
+.ch-pop { position: absolute; left: 8px; bottom: calc(100% + 6px); min-width: 240px; max-width: calc(100% - 16px); padding: 4px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-panel); z-index: 5; }
+.ch-pop button { display: flex; gap: 16px; justify-content: space-between; width: 100%; padding: 8px 10px; background: none; border: 0; border-radius: var(--r-card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ch-pop button.on, .ch-pop button:hover { background: var(--glass-3); }
+.ch-pop button span:last-child { font-size: 11px; color: var(--muted); }
+.ch-list { display: flex; flex-direction: column; margin: 0 0 12px; }
+.ch-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ch-item .r1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ch-item .r1 b { font-weight: 600; margin-right: auto; }
+.ch-item .r2 { font-size: 12px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.ch-check { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+.ch-check .ch-st { margin-left: auto; font-size: 11px; color: var(--muted); }
+.modal-box .ch-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.modal-box .ch-acts .sp { flex: 1; }
+.prof-guest .nav[data-pane="agents"] { display: none; }
+.ch-sect { display: contents; }
+.ch-sect > * { max-width: 820px; width: 100%; margin-left: auto; margin-right: auto; }
+.ch-sect > .empty { margin: auto; }
+.ch-top .ch-row:last-child { border-bottom: 0; }
+#pane-agents .foot .bad { color: var(--danger); }
+#pane-agents .foot span:last-child:empty { display: none; }
+#ch-box { max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 820px) {
+  #pane-agents .chat-head { flex-wrap: wrap; }
+  #pane-agents .title-wrap { flex: 1 1 calc(100% - 60px); }
+  #pane-agents .chat-sub > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch-row { grid-template-columns: 10px minmax(0, 1fr) auto; }
+  .ch-row .ch-l { grid-column: 2 / -1; grid-row: 2; }
+}

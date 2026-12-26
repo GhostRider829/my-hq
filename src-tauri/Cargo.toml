@@ -22,6 +22,11 @@ path = "src/bin/hq-dev.rs"
 # Not built by `tauri build`, so it never ships in the installer. Build it with --features dev-server.
 required-features = ["dev-server"]
 
+# What outside agents run: CLI and MCP server that talk to the running app.
+[[bin]]
+name = "hq-agent"
+path = "src/bin/hq-agent.rs"
+
 [features]
 dev-server = []
 

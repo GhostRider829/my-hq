@@ -24,12 +24,16 @@ pub struct SessionInfo {
     /// working / needs_you / done / idle, from the notch state file when known.
     pub state: String,
     pub last_message: String,
+    /// Name of the outside agent that started it, "" for the user.
+    pub agent: String,
 }
 
-#[derive(Clone, Debug, Serialize, PartialEq)]
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
 pub struct HistoryItem {
     pub role: String,
     pub text: String,
+    /// Name of the outside agent that sent a user row, "" for the user.
+    pub from: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -119,9 +123,18 @@ pub fn user_text(v: &Value) -> Option<String> {
     Some(t.to_string())
 }
 
+/// (agent name or "", the text it or the user wrote)
+fn from_agent(t: String) -> (String, String) {
+    match crate::agents::split_note(&t) {
+        Some((n, body)) => (n.to_string(), body.to_string()),
+        None => (String::new(), t),
+    }
+}
+
 fn is_temp(cwd: &str) -> bool {
-    let c = cwd.to_lowercase().replace('/', "\\");
-    c.contains("\\appdata\\local\\temp\\") || c.starts_with("\\tmp")
+    let c = cwd.to_lowercase().replace('/', "\\") + "\\";
+    // HQ's own QA suites run real Claude sessions in <worktree>\qa\work*\
+    c.contains("\\appdata\\local\\temp\\") || c.starts_with("\\tmp") || c.contains("\\qa\\work")
 }
 
 fn project_name(cwd: &str) -> String {
@@ -176,6 +189,10 @@ pub fn summarize(path: &Path, modified_ms: u64) -> Option<SessionInfo> {
             break;
         }
     }
+    let (agent, first_prompt) = match first_prompt.map(from_agent) {
+        Some((a, t)) => (a, Some(t)),
+        None => (String::new(), None),
+    };
     let (tail, _) = read_range(path, true, 96 * 1024).ok()?;
     let (mut ai_title, mut custom, mut last_prompt) = (None, None, None);
     for line in tail.lines() {
@@ -203,10 +220,11 @@ pub fn summarize(path: &Path, modified_ms: u64) -> Option<SessionInfo> {
         size,
         state: String::new(),
         last_message: String::new(),
+        agent,
     })
 }
 
-/// Newest first. Sessions run in temp folders (test runs, scratch probes) are
+/// Newest first. Sessions run in temp or QA folders (test runs, scratch probes) are
 /// hidden unless `include_temp`.
 pub fn list(dir: &Path, notch_state: Option<&Value>, limit: usize, include_temp: bool) -> Vec<SessionInfo> {
     let mut out = vec![];
@@ -258,7 +276,8 @@ pub fn history(dir: &Path, id: &str, max_items: usize) -> Result<History, String
         match sget(&v, "type") {
             "user" => {
                 if let Some(t) = user_text(&v) {
-                    items.push(HistoryItem { role: "user".into(), text: t });
+                    let (from, text) = from_agent(t);
+                    items.push(HistoryItem { role: "user".into(), text, from });
                 }
             }
             "assistant" => {
@@ -277,11 +296,12 @@ pub fn history(dir: &Path, id: &str, max_items: usize) -> Result<History, String
                     for b in blocks {
                         match sget(b, "type") {
                             "text" if !sget(b, "text").trim().is_empty() => {
-                                items.push(HistoryItem { role: "assistant".into(), text: sget(b, "text").into() })
+                                items.push(HistoryItem { role: "assistant".into(), text: sget(b, "text").into(), ..Default::default() })
                             }
                             "tool_use" => items.push(HistoryItem {
                                 role: "tool".into(),
                                 text: tool_summary(sget(b, "name"), &b["input"]).0,
+                                ..Default::default()
                             }),
                             _ => {}
                         }
@@ -343,8 +363,25 @@ mod tests {
     }
 
     #[test]
+    fn agent_threads_are_labelled() {
+        let d = std::env::temp_dir().join(format!("hq-sess-agent-{}", std::process::id()));
+        let p = d.join("C--vault");
+        std::fs::create_dir_all(&p).unwrap();
+        let row = |t: &str| serde_json::json!({"type": "user", "cwd": "C:\\vault", "message": {"role": "user", "content": [{"type": "text", "text": t}]}}).to_string();
+        std::fs::write(p.join("a-1.jsonl"), [row(&crate::agents::sender_note("Codex", "check the build")), row("looks good")].join("\n")).unwrap();
+        let l = list(&d, None, 10, false);
+        assert_eq!((l[0].agent.as_str(), l[0].title.as_str()), ("Codex", "check the build"));
+        let h = history(&d, "a-1", 10).unwrap();
+        assert_eq!((h.items[0].from.as_str(), h.items[0].text.as_str()), ("Codex", "check the build"));
+        assert_eq!((h.items[1].from.as_str(), h.items[1].text.as_str()), ("", "looks good"));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
     fn temp_filter() {
         assert!(is_temp("C:\\Users\\a\\AppData\\Local\\Temp\\claude\\x"));
         assert!(!is_temp("C:\\Users\\a\\Documents\\notes"));
+        assert!(is_temp("C:\\Users\\a\\AppData\\Local\\Temp"));
+        assert!(is_temp("C:/Users/a/Projects/hq/qa/work/vault"));
     }
 }

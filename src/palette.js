@@ -10,7 +10,7 @@
   window.PaletteState = P; // QA reads this
 
   const PANES = [
-    ["talk", "Talk", "Chat with Claude"], ["projects", "Projects", "Building and chat projects"],
+    ["talk", "Talk", "Chat with Claude"], ["agents", "Agents", "Channels, Copilot and other agents"], ["projects", "Projects", "Building and chat projects"],
     ["fitness", "Fitness", "Session, progress, library"], ["usage", "Usage", "Plan limits, credits and settings"],
     ["system", "System", "Phone, tabs, approvals, theme"],
   ];

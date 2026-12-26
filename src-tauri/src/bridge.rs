@@ -8,6 +8,7 @@
 //!
 //! Nothing here depends on Tauri, so the integration tests drive it directly.
 
+use crate::gemini;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
@@ -39,6 +40,8 @@ pub struct SpawnOpts {
     pub effort: Option<String>,
     /// HQ's standing note plus project instructions (`--append-system-prompt`).
     pub append_prompt: Option<String>,
+    /// Extra settings JSON for this run only (`--settings`).
+    pub settings: Option<String>,
     /// Extra folders Claude may read without asking (`--add-dir`).
     pub add_dirs: Vec<String>,
     /// Extra environment for the child (tests point NOTCH_DIR at a temp folder).
@@ -125,6 +128,25 @@ struct Inner {
     alive: AtomicBool,
     session_id: Mutex<Option<String>>,
     counter: AtomicU64,
+    /// Set for a Gemini process: where its protocol stands.
+    gemini: Option<Mutex<gemini::Acp>>,
+    /// Stop was pressed on a Gemini turn.
+    stopped: AtomicBool,
+    /// Replaced by another process: nothing from this one reaches the UI.
+    muted: AtomicBool,
+}
+
+fn write_line(inner: &Inner, v: &Value) -> Result<(), String> {
+    let mut guard = inner.stdin.lock().unwrap();
+    let Some(stdin) = guard.as_mut() else {
+        return Err("Claude Code is not running.".into());
+    };
+    let mut line = v.to_string();
+    line.push('\n');
+    stdin
+        .write_all(line.as_bytes())
+        .and_then(|_| stdin.flush())
+        .map_err(|e| format!("Claude Code is not running ({e})."))
 }
 
 /// A live conversation with one `claude` process.
@@ -532,6 +554,9 @@ pub fn build_command(opts: &SpawnOpts) -> Command {
     if let Some(p) = opts.append_prompt.as_deref().filter(|p| !p.trim().is_empty()) {
         cmd.args(["--append-system-prompt", p]);
     }
+    if let Some(s) = opts.settings.as_deref().filter(|s| !s.is_empty()) {
+        cmd.args(["--settings", s]);
+    }
     if !opts.add_dirs.is_empty() {
         cmd.arg("--add-dir");
         cmd.args(&opts.add_dirs);
@@ -565,12 +590,21 @@ pub fn check_exe(exe: &Path) -> Result<(), String> {
 
 impl Conversation {
     pub fn spawn(opts: SpawnOpts, sink: Sink) -> Result<Conversation, String> {
-        check_exe(&opts.exe)?;
+        let is_gemini = gemini::is_gemini(opts.model.as_deref());
+        if !is_gemini {
+            check_exe(&opts.exe)?;
+        } else if !gemini::exe().is_file() {
+            return Err("Antigravity CLI is not installed. Install it with: winget install Google.AntigravityCLI".into());
+        }
         if !opts.cwd.is_dir() {
             return Err(format!("The working folder does not exist: {}", opts.cwd.display()));
         }
-        check_flags(&opts)?;
-        let mut child = build_command(&opts).spawn().map_err(|e| format!("Could not start Claude Code: {e}"))?;
+        if !is_gemini {
+            check_flags(&opts)?;
+        }
+        let mut cmd = if is_gemini { gemini::build_command(&opts) } else { build_command(&opts) };
+        let name = if is_gemini { "Antigravity CLI" } else { "Claude Code" };
+        let mut child = cmd.spawn().map_err(|e| format!("Could not start {name}: {e}"))?;
         let stdin = child.stdin.take();
         let (Some(stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else {
             let _ = child.kill();
@@ -588,6 +622,9 @@ impl Conversation {
             alive: AtomicBool::new(true),
             session_id: Mutex::new(opts.resume.clone()),
             counter: AtomicU64::new(0),
+            gemini: is_gemini.then(|| Mutex::new(gemini::Acp::new(&opts))),
+            stopped: AtomicBool::new(false),
+            muted: AtomicBool::new(false),
         });
         let conv = Conversation { inner: inner.clone() };
 
@@ -607,7 +644,19 @@ impl Conversation {
                 if line.trim().is_empty() {
                     continue;
                 }
-                let (events, pending) = parse_line(&line);
+                let mut fatal = false;
+                let (events, pending) = match &inner2.gemini {
+                    Some(g) => {
+                        let o = g.lock().unwrap().handle(&line);
+                        // A write that fails means the process is gone; the exit says why.
+                        for v in &o.send {
+                            let _ = write_line(&inner2, v);
+                        }
+                        fatal = o.fatal;
+                        (o.events, o.permission)
+                    }
+                    None => parse_line(&line),
+                };
                 if let Some((id, tool, input)) = pending {
                     inner2.pending.lock().unwrap().insert(id, (tool, input));
                 }
@@ -638,7 +687,13 @@ impl Conversation {
                         }
                         _ => {}
                     }
-                    sink(ev);
+                    if !inner2.muted.load(Ordering::SeqCst) {
+                        sink(ev);
+                    }
+                }
+                if fatal {
+                    inner2.stdin.lock().unwrap().take();
+                    kill_tree(inner2.pid);
                 }
             }
             let _ = err_thread.join();
@@ -655,8 +710,22 @@ impl Conversation {
             };
             inner2.alive.store(false, Ordering::SeqCst);
             inner2.tasks.lock().unwrap().clear();
-            let during_turn = inner2.busy.swap(false, Ordering::SeqCst);
+            let mut during_turn = inner2.busy.swap(false, Ordering::SeqCst);
             let stderr = err_buf.lock().unwrap().clone();
+            if inner2.muted.load(Ordering::SeqCst) {
+                return;
+            }
+            // A stopped Gemini turn ends like a stopped Claude turn, not a crash.
+            if during_turn && inner2.stopped.load(Ordering::SeqCst) {
+                during_turn = false;
+                inner2.turns.fetch_add(1, Ordering::SeqCst);
+                sink(Event::Result {
+                    subtype: "interrupted".into(), is_error: true, text: String::new(),
+                    session_id: inner2.session_id.lock().unwrap().clone().unwrap_or_default(),
+                    duration_ms: 0, cost_usd: 0.0, num_turns: 1, windows: BTreeMap::new(),
+                    bookkeeping: false, auth_problem: false,
+                });
+            }
             sink(Event::Exited { code, stderr: clip(&stderr, 2000), during_turn });
         });
 
@@ -664,21 +733,20 @@ impl Conversation {
         // need it so the CLI knows a host is listening for control requests.
         // If the process already died, the write fails and the reader thread
         // reports the exit (with stderr), which says more than a pipe error.
-        let _ = conv.write_json(&json!({"type": "control_request", "request_id": "hq-init", "request": {"subtype": "initialize", "hooks": null}}));
+        let hello = match &conv.inner.gemini {
+            Some(g) => g.lock().unwrap().start(),
+            None => json!({"type": "control_request", "request_id": "hq-init", "request": {"subtype": "initialize", "hooks": null}}),
+        };
+        let _ = conv.write_json(&hello);
         Ok(conv)
     }
 
     fn write_json(&self, v: &Value) -> Result<(), String> {
-        let mut guard = self.inner.stdin.lock().unwrap();
-        let Some(stdin) = guard.as_mut() else {
-            return Err("Claude Code is not running.".into());
-        };
-        let mut line = v.to_string();
-        line.push('\n');
-        stdin
-            .write_all(line.as_bytes())
-            .and_then(|_| stdin.flush())
-            .map_err(|e| format!("Claude Code is not running ({e})."))
+        write_line(&self.inner, v)
+    }
+
+    fn write_all(&self, lines: &[Value]) -> Result<(), String> {
+        lines.iter().try_for_each(|v| self.write_json(v))
     }
 
     /// Works mid-turn too: Claude Code queues the message and picks it up at the
@@ -693,12 +761,19 @@ impl Conversation {
         }
         let sid = self.session_id().unwrap_or_default();
         self.inner.busy.store(true, Ordering::SeqCst);
-        let r = self.write_json(&json!({
-            "type": "user",
-            "message": {"role": "user", "content": content},
-            "parent_tool_use_id": null,
-            "session_id": sid,
-        }));
+        let r = match &self.inner.gemini {
+            Some(g) => {
+                self.inner.stopped.store(false, Ordering::SeqCst);
+                let line = g.lock().unwrap().prompt(&content);
+                line.map_or(Ok(()), |v| self.write_json(&v))
+            }
+            None => self.write_json(&json!({
+                "type": "user",
+                "message": {"role": "user", "content": content},
+                "parent_tool_use_id": null,
+                "session_id": sid,
+            })),
+        };
         if r.is_err() {
             self.inner.busy.store(false, Ordering::SeqCst);
         }
@@ -707,12 +782,27 @@ impl Conversation {
 
     /// Ask Claude Code to stop the current turn. It answers with a result line.
     pub fn interrupt(&self) -> Result<(), String> {
+        if let Some(g) = &self.inner.gemini {
+            self.inner.stopped.store(true, Ordering::SeqCst);
+            let lines = g.lock().unwrap().cancel();
+            return match lines {
+                Some(lines) => self.write_all(&lines),
+                None => {
+                    self.kill(); // still opening: nothing to cancel
+                    Ok(())
+                }
+            };
+        }
         let n = self.inner.counter.fetch_add(1, Ordering::SeqCst);
         self.write_json(&json!({"type": "control_request", "request_id": format!("hq-int-{n}"), "request": {"subtype": "interrupt"}}))
     }
 
     /// Change the running session: model, effort or permission mode. "" = default.
     pub fn set(&self, what: &str, value: &str) -> Result<(), String> {
+        if let Some(g) = &self.inner.gemini {
+            let line = g.lock().unwrap().set(what, value);
+            return line.map_or(Ok(()), |v| self.write_json(&v));
+        }
         let req = match what {
             "model" if value.is_empty() => json!({"subtype": "set_model"}),
             "model" => json!({"subtype": "set_model", "model": value}),
@@ -736,10 +826,25 @@ impl Conversation {
         let Some((tool, input)) = entry else {
             return Err("That request is already settled.".into());
         };
-        let line = permission_response(request_id, &tool, &input, &d)?;
-        self.write_json(&line)?;
+        match &self.inner.gemini {
+            Some(g) => {
+                let lines = g.lock().unwrap().answer(&input, &d)?;
+                self.write_all(&lines)?;
+            }
+            None => self.write_json(&permission_response(request_id, &tool, &input, &d)?)?,
+        }
         self.inner.pending.lock().unwrap().remove(request_id);
         Ok(())
+    }
+
+    pub fn is_gemini(&self) -> bool {
+        self.inner.gemini.is_some()
+    }
+
+    /// Kill without telling the UI: another process takes this chat over.
+    pub fn retire(&self) {
+        self.inner.muted.store(true, Ordering::SeqCst);
+        self.kill();
     }
 
     pub fn kill(&self) {

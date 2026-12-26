@@ -5,7 +5,7 @@
   const md = window.Markdown.render;
 
   // Things shared by every tab.
-  const G = { defaultCwd: "", sessions: [], status: null, n: 0, tabs: [], ready: false, caps: { commands: [], models: [] } };
+  const G = { defaultCwd: "", sessions: [], status: null, n: 0, tabs: [], ready: false, caps: { commands: [], models: [] }, gemini: [] };
 
   // One tab = one conversation with its own claude process. Tabs keep working
   // while another one is on screen; only closing a tab or Stop ends its work.
@@ -24,6 +24,8 @@
       title: o.title || "New session",
       model: o.model || "",
       project: o.project || "",
+      agent: o.agent || "",  // name of the outside agent that started it, "" = the user
+      agentMode: "manual",   // where its approvals go back to after a plan
       effort: o.effort || "",
       mode: o.mode || "",  // approvals for this chat; "" = the System setting
       files: [],           // attachments waiting to be sent
@@ -80,6 +82,17 @@
   }
   function div(cls, html) { const d = document.createElement("div"); d.className = cls; if (html != null) d.innerHTML = html; return d; }
 
+  // Two letters for an outside agent: "Codex" is CO, "Night Shift" is NS.
+  function agentBadge(name) {
+    const b = document.createElement("span");
+    const w = name.trim().split(/\s+/);
+    b.className = "abadge";
+    b.textContent = (w.length > 1 ? w[0][0] + w[1][0] : name.trim().slice(0, 2)).toUpperCase();
+    b.title = name + " (agent)";
+    b.setAttribute("aria-label", name + ", agent");
+    return b;
+  }
+
   function setRun(state, text) {
     S.run = [state || "", text];
     if (onScreen()) paintHead();
@@ -112,6 +125,8 @@
     $("run-text").textContent = S.run[1];
     $("chat-title").textContent = S.title; $("chat-title").title = S.title;
     $("sid").textContent = S.sessionId ? S.sessionId.slice(0, 8) : ""; $("sid").title = S.sessionId || "";
+    $("agent-chip").hidden = !S.agent;
+    $("agent-chip").textContent = S.agent ? "Started by " + S.agent + ", agent" : "";
     $("folder-name").textContent = baseName(S.cwd);
     $("btn-folder").title = "Working folder: " + S.cwd;
     $("empty-folder").textContent = baseName(S.cwd);
@@ -163,11 +178,12 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t === shown ? "true" : "false");
       b.tabIndex = 0;
-      b.title = t.title + "\n" + t.cwd + "\n" + t.run[1] + (t.handedOff ? "\nHanded off: closes when Done" : "");
+      b.title = (t.agent ? "Started by " + t.agent + " (agent)\n" : "") + t.title + "\n" + t.cwd + "\n" + t.run[1] + (t.handedOff ? "\nHanded off: closes when Done" : "");
       if (t.handedOff) b.classList.add("handed");
       const state = t.waiting > 0 ? "needs" : working(t) ? "working" : t.unread ? (t.run[0] === "err" ? "err" : "done") : "";
       b.innerHTML = '<span class="dot ' + state + '"></span><span class="tab-t"></span><button class="tab-x" title="Close tab (Ctrl+W)" aria-label="Close tab"></button>';
       b.querySelector(".tab-t").textContent = t.title;
+      if (t.agent) b.insertBefore(agentBadge(t.agent), b.querySelector(".tab-t"));
       const x = b.querySelector(".tab-x");
       x.textContent = t.confirm ? "Stop it?" : "\u00d7";
       x.classList.toggle("ask", !!t.confirm);
@@ -192,7 +208,7 @@
     saveTimer = setTimeout(() => {
       const keep = G.tabs.filter((t) => t.sessionId);
       const state = {
-        tabs: keep.map((t) => ({ session: t.sessionId, cwd: t.cwd, title: t.title, model: t.model, effort: t.effort, mode: t.mode, project: t.project })),
+        tabs: keep.map((t) => ({ session: t.sessionId, cwd: t.cwd, title: t.title, model: t.model, effort: t.effort, mode: t.mode, project: t.project, agent: t.agent })),
         active: shown.sessionId || "",
       };
       HQ.call("tabs.set", { state }).catch((e) => console.debug("tabs not saved:", e));
@@ -289,8 +305,12 @@
   }
 
   // ---------------------------------------------------------------- log rows
-  function userMsg(text) {
-    const m = div("msg user");
+  function userMsg(text, agent) {
+    const m = div("msg user" + (agent ? " by-agent" : ""));
+    if (agent) {
+      const by = m.appendChild(div("by"));
+      by.append(agentBadge(agent), agent + ", agent");
+    }
     const cut = text.match(/(?:^|\n\n)Attached files:((?:\n- .+)+)$/);
     const body = cut ? text.slice(0, cut.index) : text;
     if (body) m.appendChild(div("bubble")).textContent = body;
@@ -418,12 +438,12 @@
     const t = S;
     let open = true;
     const done = (text) => { if (!open) return; open = false; t.waiting -= 1; settle(card, text); withTab(t, () => refreshRun()); };
-    const card = permCard(p, "", async (decision, answers) => {
+    const card = permCard(p, t.agent ? "in " + t.agent + "'s thread" : "", async (decision, answers) => {
       try {
         await HQ.call("talk.answer", { conv: t.conv, request_id: p.request_id, decision, answers });
         done(decision === "allow" ? (answers ? "Answered" : "Approved") : "Rejected");
         // An approved plan means go: back to the normal mode.
-        if (p.kind === "plan" && decision === "allow") withTab(t, () => setOpt("mode", defaultMode()));
+        if (p.kind === "plan" && decision === "allow") withTab(t, () => setOpt("mode", t.agent ? t.agentMode : defaultMode()));
       } catch (e) { done(String(e)); }
     });
     card.hqDone = done;
@@ -431,6 +451,7 @@
     refreshRun();
     add(card, true);
     S.tools = null;
+    if (t.agent && !onScreen()) hint(t.agent + "'s thread needs you: " + t.title);
   }
   function dropCards(text) { S.box.querySelectorAll(".card").forEach((c) => c.hqDone && c.hqDone(text)); }
 
@@ -464,12 +485,56 @@
   // ---------------------------------------------------------------- events
   function onEvent(msg) {
     if (msg && msg.event && msg.event.type === "open_requests") { takeOpen(); return; }
+    if (msg && msg.event && msg.event.type === "agent_message") { agentMessage(msg.conv, msg.event); return; }
+    // Conversations of the Agents pane. Talk never shows them.
+    if (msg && String(msg.conv).startsWith("ch:")) { if (window.Agents) window.Agents.event(msg.conv, msg.event); return; }
     if (msg && msg.event && msg.event.type === "tab_data") { if (window.CustomTabs) window.CustomTabs.onData(msg.event); return; }
     const t = msg && G.tabs.find((x) => x.conv === msg.conv);
     if (t) { withTab(t, () => handle(msg.event)); if (t.handedOff) closeHandedOff(); }
   }
+  // The tab of an agent's thread, made in the background if there is none. It never takes
+  // the screen or the text box from the user.
+  function agentTab(th) {
+    let t = G.tabs.find((x) => x.conv === th.conv) || (th.session && G.tabs.find((x) => x.sessionId === th.session));
+    if (!t) {
+      t = makeTab({ session: th.session, cwd: th.cwd, title: th.title, model: th.model });
+      G.tabs.push(t);
+    }
+    Object.assign(t, { conv: th.conv, started: true, resume: null, agent: th.agent_name, mode: th.mode, usedAt: Date.now() });
+    if (th.mode === "auto") t.agentMode = "auto";
+    if (t === shown) paintBar();
+    return t;
+  }
+  function agentMessage(conv, e) {
+    const t = agentTab(e.thread);
+    withTab(t, () => {
+      if (!t.loaded) {
+        t.loaded = true;
+        if (e.prior) drawHistory(e.prior);
+      }
+      userMsg(e.text, e.thread.agent_name);
+      t.owed = true;
+      setBusy(true);
+    });
+    saveTabs();
+  }
+  // After a page reload: threads that kept running, and the cards still waiting on the user.
+  async function adoptAgents() {
+    try {
+      for (const a of await HQ.call("agents.ready")) {
+        const t = agentTab(a.thread);
+        if (!t.loaded) await loadHistory(t);
+        withTab(t, () => {
+          if (a.busy) setBusy(true);
+          for (const c of a.cards) if (!t.box.querySelector('.card[data-req="' + CSS.escape(c.request_id) + '"]')) inlinePermission(c);
+        });
+      }
+      paintTabs(); saveTabs();
+    } catch (e) { console.debug("agents:", e); }
+  }
   function handle(e) {
     switch (e.type) {
+      case "agent_failed": S.owed = false; setBusy(false); S.started = false; S.resume = S.sessionId; errMsg(e.text); refreshRun("err", "Error"); break;
       // Every turn opens with init, including the ones Claude starts itself when
       // a background agent reports back.
       case "init": endWrap(); S.realModel = e.model; setSid(e.session_id); setBusy(true); break;
@@ -522,7 +587,7 @@
           if (e.auth_problem) banner("Claude Code is not logged in. Open a terminal and run <code>claude auth login</code>, then send again.");
           const stopped = /interrupt|error_during_execution/.test(e.subtype) && !e.text;
           if (stopped) note("Stopped.");
-          else errMsg(e.auth_problem ? "Not logged in." : "Claude Code reported an error (" + e.subtype + ").", e.text);
+          else errMsg(e.auth_problem ? "Not logged in." : e.subtype === "gemini_error" ? "Gemini reported an error." : "Claude Code reported an error (" + e.subtype + ").", e.text);
           refreshRun(stopped ? "" : "err", stopped ? "Stopped" : "Error");
         } else if (!e.num_turns) {
           refreshRun("done", "Done"); // bookkeeping result after an agent report, nothing was said
@@ -599,9 +664,22 @@
   function openSession(s) {
     const open = G.tabs.find((t) => t.sessionId === s.id);
     if (open) { showTab(open); return; }
-    const t = makeTab({ session: s.id, cwd: s.cwd || G.defaultCwd, title: s.title });
+    const t = makeTab({ session: s.id, cwd: s.cwd || G.defaultCwd, title: s.title, agent: s.agent });
     if (blank(shown)) G.tabs[G.tabs.indexOf(shown)] = t; else G.tabs.push(t);
     showTab(t);
+  }
+  function drawHistory(h) {
+    if (h.tokens) {
+      S.cache = { tokens: h.tokens, ttl: h.ttl_ms || 3600000, at: Date.parse(h.last_at) || 0 };
+      S.realModel = h.model;
+      if (onScreen()) paintBar();
+    }
+    if (h.truncated) note("Earlier messages not shown.");
+    for (const it of h.items) {
+      if (it.role === "user") userMsg(it.text, it.from);
+      else if (it.role === "assistant") assistantMsg(it.text);
+      else toolRow(null, it.text, "", false, true);
+    }
   }
   async function loadHistory(t) {
     t.loaded = true;
@@ -609,19 +687,13 @@
     try {
       const ok = t.cwd ? await HQ.call("fs.check_dir", { path: t.cwd }) : false;
       if (!ok) withTab(t, () => { note("The session's folder is gone (" + t.cwd + "). Using " + G.defaultCwd + "."); setCwd(G.defaultCwd); });
+      if (t.sessionId.startsWith("agy:")) {
+        withTab(t, () => note("Gemini chat restored. Your next message continues it."));
+        return;
+      }
       const h = await HQ.call("sessions.history", { id: t.sessionId });
       withTab(t, () => {
-        if (h.tokens) {
-          S.cache = { tokens: h.tokens, ttl: h.ttl_ms || 3600000, at: Date.parse(h.last_at) || 0 };
-          S.realModel = h.model;
-          if (onScreen()) paintBar();
-        }
-        if (h.truncated) note("Earlier messages not shown.");
-        for (const it of h.items) {
-          if (it.role === "user") userMsg(it.text);
-          else if (it.role === "assistant") assistantMsg(it.text);
-          else toolRow(null, it.text, "", false, true);
-        }
+        drawHistory(h);
         note("Resumed. Your next message continues this session.");
         scrollDown(true);
       });
@@ -637,14 +709,20 @@
   const EFFORT = { low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max" };
   function defaultMode() { return G.status && G.status.config.approvals === "ask" ? "manual" : "auto"; }
   function modelInfo(v) { return G.caps.models.find((m) => m.value === (v || G.caps.default || "default")); }
+  const isGemini = (v) => !!v && v.startsWith("gemini");
   function modelName(v) {
-    if (v) { const m = modelInfo(v); return m ? m.name : v; }
+    if (v) { const m = modelInfo(v) || G.gemini.find((x) => x.value === v); return m ? m.name : v; }
     const d = modelInfo("");
     if (d && d.value !== "default") return d.name;
     const same = d && G.caps.models.find((m) => m.value !== "default" && m.resolved === d.resolved);
     return same ? same.name : "Default model";
   }
   function setOpt(what, value) {
+    if (what === "model" && isGemini(value) !== isGemini(S.model) && S.sessionId) {
+      note("Now on " + (isGemini(value) ? "Gemini" : "Claude") + ". It starts a fresh session and doesn't see the messages above.");
+      S.sessionId = null; S.resume = null; S.cache = null;
+    }
+    if (what === "model" && isGemini(value)) S.effort = "";
     S[what] = value;
     if (onScreen()) paintBar();
     saveTabs();
@@ -764,7 +842,8 @@
   function modelMenu() {
     const t = shown;
     const items = [];
-    const efforts = (modelInfo(t.model) || {}).efforts || Object.keys(EFFORT);
+    // Gemini's effort is part of the model name.
+    const efforts = isGemini(t.model) ? [] : (modelInfo(t.model) || {}).efforts || Object.keys(EFFORT);
     if (efforts.length) {
       items.push({ head: "Effort" }, { name: "Default", chip: true, value: "effort:", on: !t.effort, run: () => withTab(t, () => setOpt("effort", "")) });
       for (const e of efforts) items.push({ name: EFFORT[e] || e, chip: true, value: "effort:" + e, on: t.effort === e, run: () => withTab(t, () => setOpt("effort", e)) });
@@ -775,6 +854,8 @@
       const isDefault = m.value === "default", v = isDefault ? "" : m.value;
       items.push({ name: isDefault ? "Default" : m.name, desc: isDefault ? "From your Claude settings, now " + modelName("") : m.description, value: "model:" + v, on: t.model === v, run: () => withTab(t, () => { if (S.model !== v) setOpt("model", v); }) });
     }
+    if (G.gemini.length) items.push({ head: "Gemini (sends this chat and your CLAUDE.md files to Google)" });
+    for (const m of G.gemini) items.push({ name: m.name, value: "model:" + m.value, on: t.model === m.value, run: () => withTab(t, () => { if (S.model !== m.value) setOpt("model", m.value); }) });
     openPop("model", items, "right");
   }
   function modeMenu() {
@@ -804,6 +885,7 @@
     if (t === shown) paintFiles();
   }
   async function attachPaths(paths) {
+    if (window.Agents && window.Agents.open) return window.Agents.addPaths(paths);
     const t = shown;
     if (!paths.length) return;
     try { addFiles(t, await HQ.call("attach.info", { paths })); } catch (e) { hint(String(e), true); }
@@ -812,6 +894,7 @@
     return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no("Could not read that file."); r.readAsDataURL(blob); });
   }
   async function attachBlobs(files) {
+    if (window.Agents && window.Agents.open) return window.Agents.addBlobs(files);
     const t = shown;
     for (const f of files) {
       try { addFiles(t, [await HQ.call("attach.save", { name: f.name || "file", data: await toBase64(f) })]); }
@@ -915,7 +998,7 @@
       if (rec && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); micStop(false); hint("Dictation cancelled."); }
       else if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "d" && !$("pane-talk").hidden) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) micToggle(); }
     }, true);
-    const over = (on) => $("box").classList.toggle("drop", on);
+    const over = (on) => $(on && window.Agents && window.Agents.open ? "ch-cbox" : "box").classList.toggle("drop", on) || on || $("ch-cbox").classList.remove("drop");
     HQ.onDrop(over, attachPaths);
     if (!HQ.isTauri) {
       document.addEventListener("dragover", (e) => { e.preventDefault(); over(true); });
@@ -928,6 +1011,7 @@
     try {
       const c = await HQ.call("caps.get");
       if (c.commands.length) { G.caps = c; paintBar(); }
+      HQ.call("gemini.models").then((m) => { G.gemini = m; paintBar(); }, () => {});
       if (!c.at_ms || Date.now() - c.at_ms > 12 * 3600 * 1000) { G.caps = await HQ.call("caps.refresh"); paintBar(); }
     } catch (e) { console.debug("commands not loaded:", e); }
   }
@@ -950,6 +1034,7 @@
       b.innerHTML = '<div class="sess-t"></div><div class="sess-m">' + (dot ? '<span class="dot ' + dot + '"></span>' : "") + '<span class="p"></span><span>' + ago(s.modified_ms) + "</span></div>";
       b.querySelector(".sess-t").textContent = s.title;
       b.querySelector(".p").textContent = s.project || "";
+      if (s.agent) b.querySelector(".sess-m").prepend(agentBadge(s.agent));
       b.title = s.cwd + "\n" + s.id;
       b.addEventListener("click", () => openSession(s));
       list.appendChild(b);
@@ -1185,7 +1270,7 @@
   // ---------------------------------------------------------------- panes + system
   // Built-in panes and the object that runs each one. A custom tab is "tab:<id>" and belongs
   // to custom-tabs.js.
-  const PANES = { talk: null, projects: "Projects", fitness: "Fitness", usage: "Usage", system: null };
+  const PANES = { talk: null, agents: "Agents", projects: "Projects", fitness: "Fitness", usage: "Usage", system: null };
   function showPane(name) {
     const custom = /^tab:/.test(name);
     if (!custom && !(name in PANES)) name = "talk";
@@ -1230,6 +1315,7 @@
     $("approvals-mode").value = st.config.approvals === "ask" ? "ask" : "auto";
     $("claude-path").value = st.config.claude_path;
     $("default-cwd").value = st.config.default_cwd;
+    loadAgents();
     if (HQ.isPhone) {
       for (const id of ["approvals-mode", "claude-path", "default-cwd", "btn-save-path", "btn-save-cwd"]) $(id).disabled = true;
       $("sys-msg").textContent = "Approvals and paths can only be changed on the computer itself.";
@@ -1240,6 +1326,59 @@
     }
     if (window.PhoneSetup) window.PhoneSetup.render();
     if (window.CustomTabs) window.CustomTabs.paintSystem();
+  }
+  // ---------------------------------------------------------------- outside agents
+  const SCOPES = [["read", "Read only"], ["ask", "Start chats, ask me first"], ["auto", "Start chats, Auto"]];
+  async function loadAgents(msg) {
+    const list = $("agent-list");
+    let r;
+    try { r = await HQ.call("agents.list"); } catch (e) { $("agent-msg").textContent = String(e); return; }
+    list.innerHTML = "";
+    const change = async (cmd, args, said) => {
+      try { await HQ.call(cmd, args); await loadAgents(said); } catch (e) { await loadAgents(String(e)); }
+    };
+    for (const a of r.agents) {
+      const el = list.appendChild(div("agent"));
+      el.dataset.name = a.name;
+      const who = el.appendChild(div("agent-who"));
+      who.append(agentBadge(a.name));
+      who.appendChild(div("agent-n")).textContent = a.name;
+      who.appendChild(div("hint")).textContent = a.last_ms ? "last used " + ago(a.last_ms) : "never used";
+      const row = el.appendChild(div("row wrap"));
+      const sel = document.createElement("select");
+      sel.className = "select"; sel.setAttribute("aria-label", "What " + a.name + " can do");
+      for (const [v, n] of SCOPES) sel.add(new Option(n, v));
+      sel.value = a.scope;
+      sel.addEventListener("change", () => change("agents.set", { id: a.id, scope: sel.value }, a.name + " saved."));
+      const see = document.createElement("label");
+      see.className = "agent-see";
+      const box = document.createElement("input");
+      box.type = "checkbox"; box.checked = a.see_all;
+      box.addEventListener("change", () => change("agents.set", { id: a.id, see_all: box.checked }, a.name + " saved."));
+      see.append(box, "Can read my chats");
+      const btn = (text, cls, fn) => { const b = document.createElement("button"); b.className = "pill " + cls; b.textContent = text; b.addEventListener("click", () => fn(b)); return b; };
+      const copy = async (text, said) => {
+        try { await navigator.clipboard.writeText(text); $("agent-msg").textContent = said; } catch (e) { $("agent-msg").textContent = "Could not copy: " + e; }
+      };
+      row.append(sel, see,
+        btn("Copy Claude Code setup", "neutral", () => copy('claude mcp add hq -- "' + r.exe + '" mcp --key ' + a.key, "Copied. Run it in a terminal. It holds " + a.name + "'s key, so don't share it.")),
+        btn("Copy JSON setup", "neutral", () => copy(JSON.stringify({ mcpServers: { hq: { command: r.exe, args: ["mcp", "--key", a.key] } } }, null, 2), "Copied. Paste it into the agent's MCP settings. It holds " + a.name + "'s key.")),
+        btn("Remove", "no", (b) => {
+          if (b.dataset.sure) return change("agents.remove", { id: a.id }, a.name + " removed. Its key stopped working. Its chats stay.");
+          b.dataset.sure = "1"; b.textContent = "Remove it?";
+          setTimeout(() => { delete b.dataset.sure; b.textContent = "Remove"; }, 3000);
+        }));
+    }
+    $("agent-msg").textContent = msg || (r.agents.length ? "" : "No agents yet.");
+  }
+  async function addAgent() {
+    const name = $("agent-name").value.trim();
+    if (!name) { $("agent-msg").textContent = "Give it a name first."; return; }
+    try {
+      await HQ.call("agents.add", { name, scope: $("agent-scope").value });
+      $("agent-name").value = "";
+      await loadAgents(name + " added. Copy its setup and run it where the agent lives.");
+    } catch (e) { $("agent-msg").textContent = String(e); }
   }
   function ago(ms) {
     if (!ms) return "never";
@@ -1288,6 +1427,7 @@
         if (!$("pmenu").hidden) { closePmenu(); return; }
         if (!$("proj-modal").hidden) { closeProject(); return; }
         if (!$("projs-modal").hidden) { $("projs-modal").hidden = true; return; }
+        if (window.Agents && window.Agents.open) { window.Agents.escape(); return; }
         if ($("sessions").classList.contains("open")) { closeDrawer(); return; }
         stop();
         return;
@@ -1326,6 +1466,8 @@
       const p = await HQ.pickFolder($("folder-input").value);
       if (p) $("folder-input").value = p;
     });
+    $("btn-agent-add").addEventListener("click", addAgent);
+    $("agent-name").addEventListener("keydown", (e) => { if (e.key === "Enter") addAgent(); });
     $("btn-save-path").addEventListener("click", () => savePatch({ claude_path: $("claude-path").value.trim() }, "Claude Code path"));
     $("btn-save-cwd").addEventListener("click", () => savePatch({ default_cwd: $("default-cwd").value.trim() }, "Default folder"));
     $("approvals-mode").addEventListener("change", () => savePatch({ approvals: $("approvals-mode").value }, "Approvals (new and resumed chats)"));
@@ -1441,6 +1583,7 @@
     } catch (e) { /* no saved tabs: start with a blank one */ }
     G.ready = true;
     showTab(shown);
+    await adoptAgents();
     takeOpen();
     await loadSessions();
     pollNotch();
@@ -1449,6 +1592,6 @@
     setInterval(() => sleepIdle(30 * 60 * 1000), 60000);
     $("input").focus();
   }
-  window.HQApp = { get state() { return shown; }, all: G, sleepIdle, takeOpen, closeFinished, showPane, newTab: (o) => newTab(o), openSession, working, showTab, get shown() { return shown; } };
+  window.HQApp = { permCard, toBase64, get state() { return shown; }, all: G, sleepIdle, takeOpen, closeFinished, showPane, newTab: (o) => newTab(o), openSession, working, showTab, get shown() { return shown; } };
   boot();
 })();

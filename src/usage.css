@@ -23,5 +23,12 @@
 .us-row span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .us-row .na { color: var(--muted); }
 .us-note { color: var(--muted); font-size: 12px; line-height: 1.45; margin: var(--s-2) 0 var(--s-3); }
+.us-win + .us-win { margin-top: var(--s-4); }
+.us-win-top { display: flex; justify-content: space-between; gap: var(--s-3); margin: var(--s-2) 0 6px; font-size: 14px; }
+.us-win-top span { min-width: 0; overflow-wrap: anywhere; }
+.us-win-top b { flex: none; font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+.us-win.warn .us-bar i { background: var(--sig); } .us-win.warn b { color: var(--sig); }
+.us-win.crit .us-bar i { background: var(--danger); } .us-win.crit b { color: var(--danger); }
+.us-tool-err { margin: var(--s-2) 0; color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
 .us .pill { min-height: 44px; }
 @media (min-width: 900px) { .us-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

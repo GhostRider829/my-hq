@@ -31,6 +31,10 @@ fn main() {
         st.insert("shell".into(), json!("hq-dev"));
         st.insert("port".into(), json!(port));
     }
+    // Off by default: the phone gateway runs this too and must not take agents.
+    if flag("--agents") {
+        hq.allow_agents();
+    }
     println!("hq-dev on http://127.0.0.1:{port} serving {}", root.display());
     let assets = |root: PathBuf| -> web::Assets { Box::new(move |rel: &str| std::fs::read(root.join(rel)).ok()) };
     if let Some(p) = arg("--phone-port").and_then(|p| p.parse().ok()) {

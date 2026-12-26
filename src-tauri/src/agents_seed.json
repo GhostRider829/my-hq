@@ -1,0 +1,6 @@
+[
+  { "id": "claude", "name": "Claude", "kind": "claude", "note": "HQ's own engine: your plan, your memory, your skills." },
+  { "id": "copilot", "name": "Copilot", "kind": "acp", "command": "\"%LOCALAPPDATA%\\GitHubCopilotCLI\\copilot.exe\" --acp --max-ai-credits {cap}", "cap": 30, "note": "Copilot refuses a credit limit under 30.", "setup": "Run copilot in a terminal inside a project folder and sign in with GitHub." },
+  { "id": "antigravity", "name": "Antigravity", "kind": "acp", "command": "agy acp", "note": "Google's coding agent.", "setup": "Run agy in a terminal once and sign in with Google." },
+  { "id": "opencode", "name": "OpenCode", "kind": "acp", "command": "opencode acp", "note": "One agent for many models, free ones included. Out of the box it approves its own commands and edits, so add ask rules to opencode.jsonc before giving it real work.", "setup": "Install OpenCode, then run opencode auth login in a terminal." }
+]

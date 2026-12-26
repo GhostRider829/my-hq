@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="profiles.css">
 <link rel="stylesheet" href="usage.css">
 <link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="agents.css">
 <link rel="stylesheet" href="custom-tabs.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="intro.css">
@@ -26,6 +27,9 @@
     </button>
     <button class="nav on" data-pane="talk" title="Talk to Claude">
       <svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Talk</span>
+    </button>
+    <button class="nav" data-pane="agents" title="Agents">
+      <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><path d="M2.5 19c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5"/><path d="M15 6.5a3 3 0 0 1 0 5.5M17 14.5c2.3.5 3.9 2 4.5 4.5"/></svg><span>Agents</span>
     </button>
     <button class="nav" data-pane="projects" title="Projects">
       <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Projects</span>
@@ -74,6 +78,7 @@
             <div class="chat-title" id="chat-title">New session</div>
             <div class="chat-sub"><span class="dot" id="run-dot"></span><span id="run-text">Idle</span><span class="sid" id="sid"></span></div>
           </div>
+          <span class="agent-chip" id="agent-chip" hidden></span>
           <button class="chip proj-chip" id="btn-proj" title="Project" hidden><span class="pdot"></span><span id="proj-name"></span></button>
           <button class="chip" id="btn-folder" title="Working folder"><span id="folder-name">folder</span></button>
         </header>
@@ -116,6 +121,39 @@
         </div>
       </div>
     </section>
+
+    <section class="pane talk" id="pane-agents" hidden>
+      <aside class="sessions" id="ch-aside"><div class="sess-list" id="ch-side"></div></aside>
+      <div class="scrim" id="ch-scrim"></div>
+      <div class="chat">
+        <header class="chat-head">
+          <button class="icon only-narrow" id="ch-menu" title="Channels" aria-label="Show channels"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+          <div class="title-wrap"><div class="chat-title" id="ch-name"></div><div class="chat-sub" id="ch-sub"></div></div>
+          <button class="pill" id="ch-new" title="Agents forget this conversation and start clean. It stays readable." hidden>New job</button>
+          <button class="pill" id="ch-share" title="What every channel knows">Shared context</button>
+          <button class="pill" id="ch-set" title="Name, folder and agents">Settings</button>
+        </header>
+        <div class="log" id="ch-log" aria-live="polite">
+          <div class="ch-sect" id="ch-over"></div><div class="ch-sect" id="ch-items"></div><div class="ch-sect" id="ch-live"></div><div class="ch-sect" id="ch-cards"></div>
+        </div>
+        <footer class="composer">
+          <div class="box" id="ch-cbox">
+            <div class="ch-pop" id="ch-pop" role="listbox" aria-label="Agents" hidden></div>
+            <div class="files" id="ch-files"></div>
+            <textarea class="ch-in" id="ch-in" rows="1" aria-label="Message this channel"></textarea>
+            <div class="bar">
+              <button class="bb" id="ch-attach" title="Attach files (or paste, or drop them in)" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+              <button class="bp" id="ch-who" title="Who answers when you name nobody"></button>
+              <span class="gap"></span>
+              <button class="send" id="ch-send" aria-label="Send"><svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+            </div>
+          </div>
+          <input type="file" id="ch-file" multiple hidden>
+        </footer>
+        <div class="foot"><span id="ch-hint" data-rest="Enter sends, Shift+Enter adds a line, Esc stops.">Enter sends, Shift+Enter adds a line, Esc stops.</span><span></span></div>
+      </div>
+    </section>
+
 
     <section class="pane projects" id="pane-projects" hidden>
       <div class="pj">
@@ -235,6 +273,7 @@
         </header>
         <div class="us-err" id="us-err" role="status" hidden></div>
         <div class="us-grid" id="us-body"></div>
+        <div class="us-grid" id="us-tools"></div>
       </div>
     </section>
 
@@ -273,6 +312,19 @@
           </select>
         </div>
         <p class="hint">Auto runs routine work on its own and still stops risky actions.</p>
+        <h2>Agents</h2>
+        <p class="hint">Codex, Cursor or Claude Code in a terminal can start chats here. Each one is labelled with the agent's name, and every approval still comes to you.</p>
+        <div class="agent-list" id="agent-list"></div>
+        <div class="row wrap">
+          <input class="field grow" id="agent-name" maxlength="40" spellcheck="false" placeholder="Agent name, like Codex" aria-label="Agent name">
+          <select id="agent-scope" class="select" aria-label="What it can do">
+            <option value="ask">Start chats, ask me first</option>
+            <option value="auto">Start chats, Auto</option>
+            <option value="read">Read only</option>
+          </select>
+          <button class="pill" id="btn-agent-add">Add agent</button>
+        </div>
+        <p class="hint" id="agent-msg" role="status"></p>
         <h2>Claude Code path</h2>
         <div class="row">
           <input class="field grow" id="claude-path" spellcheck="false" aria-label="Claude Code path">
@@ -290,6 +342,7 @@
   </main>
 </div>
 
+<div class="modal" id="ch-modal" hidden role="dialog"><div class="modal-box" id="ch-box"></div></div>
 <div class="modal" id="folder-modal" hidden role="dialog" aria-label="Working folder">
   <div class="modal-box">
     <h2>Working folder</h2>
@@ -354,6 +407,7 @@
 <script src="markdown.js"></script>
 <script src="api.js"></script>
 <script src="app.js"></script>
+<script src="agents.js"></script>
 <script src="diagrams.js"></script>
 <script src="fitness.js"></script>
 <script src="projects.js"></script>
