@@ -275,3 +275,5 @@ footer{background:var(--hot);padding:0 var(--m) 1.75rem;display:grid;gap:.5rem;f
 @keyframes settle{from{transform:translateY(60px) scale(1.04)}}
 @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
+
+#agents h3{color:inherit}

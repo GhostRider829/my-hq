@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My HQ: a desktop home for Claude Code</title>
-<meta name="description" content="Claude Code chats, projects, a training log and your plan limits in one free Windows app. Describe a tab and Claude builds it.">
+<meta name="description" content="Claude Code chats, other agents, projects, a training log and your plan limits in one free Windows app. Describe a tab and Claude builds it.">
 <meta name="theme-color" content="#0d0c0c">
 <meta property="og:title" content="My HQ: a desktop home for Claude Code">
 <meta property="og:description" content="Describe a tab and Claude builds it. Free, open source, for Windows.">
@@ -18,7 +18,7 @@
 <a class="skip" href="#main">Skip to the page</a>
 <header class="bar">
   <a class="mark" href="#top">My HQ</a>
-  <nav aria-label="Sections"><a href="#handoff">Hand-offs</a><a href="#fitness">Fitness</a><a href="#phone">Phone</a><a href="#facts">Facts</a><a href="#install">Install</a><button type="button" id="motion">Pause motion</button></nav>
+  <nav aria-label="Sections"><a href="#handoff">Hand-offs</a><a href="#agents">Agents</a><a href="#fitness">Fitness</a><a href="#phone">Phone</a><a href="#facts">Facts</a><a href="#install">Install</a><button type="button" id="motion">Pause motion</button></nav>
 </header>
 <main id="main">
 
@@ -26,7 +26,7 @@
   <h1><span class="ln"><span>A desktop home</span></span> <span class="ln"><span>for <b class="dots">Claude Code</b></span></span></h1>
   <div class="pitch">
     <p>Your Claude chats, projects, training log and plan limits in one app. If something is missing, describe it and Claude builds you the tab.</p>
-    <a class="button" data-get href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.1/My-HQ_1.1.1_x64-setup.exe"><span>Download for Windows</span></a>
+    <a class="button" data-get href="https://github.com/GhostRider829/my-hq/releases/download/v1.2.0/My-HQ_1.2.0_x64-setup.exe"><span>Download for Windows</span></a>
     <p class="small">Free and open source. You need a Claude plan that includes Claude Code.</p>
   </div>
   <div class="stage">
@@ -94,6 +94,15 @@
   </div>
 </section>
 
+<section class="sheet blue t-right" id="agents">
+  <h2>Other agents, next to Claude</h2>
+  <div class="body facts">
+    <div><h3>Agents tab</h3><p>Make a channel for each area of work and choose who answers in it. Type @ to pick another. One main channel shows all of them and what needs you. Any command-line agent that speaks the Agent Client Protocol can join. When an agent asks for approval, you get a card, but some approve their own actions (OpenCode does out of the box). On the computer only, not the phone.</p></div>
+    <div><h3>Gemini and outside agents</h3><p>Pick a Gemini model in Talk, through Google's Antigravity CLI. That sends the chat and your CLAUDE.md files to Google. Under System, you can also let Codex, Cursor or Claude Code in a terminal start chats in HQ, each labelled with its name.</p></div>
+    <div><h3>Usage cards</h3><p>Codex and Gemini limits sit next to Claude's on the Usage tab. HQ runs their own commands and doesn't open their login files. A missing number says "Not reported", never zero.</p></div>
+  </div>
+</section>
+
 <section class="sheet paper t-mid" id="fitness">
   <h2>A training log with pictures</h2>
   <div class="body">
@@ -141,7 +150,7 @@
         <li>In My HQ, open System and turn on phone access.</li>
         <li>Press Add a phone and scan the code. It works once, for ten minutes.</li>
       </ol>
-      <p>Setup takes about ten minutes. After that the computer has to be on and awake. A paired phone can do everything you can do at the desk, so only pair your own.</p>
+      <p>Setup takes about ten minutes. After that the computer has to be on and awake. A paired phone is nearly as powerful as sitting at the desk, so only pair your own. The Agents tab stays on the computer.</p>
       <p><a href="https://github.com/GhostRider829/my-hq/blob/main/docs/PHONE.md">Read the phone guide</a></p>
     </div>
   </div>
@@ -169,7 +178,7 @@
 <section class="sheet paper t-mid" id="facts">
   <h2>What you're installing</h2>
   <div class="body facts" data-ascii="floppy" data-pal="paper" data-band data-at=".14 .52" data-at-s=".28 .52" data-size="0 410">
-    <div><h3>The app</h3><dl><div class="fact"><dt>Price</dt><dd>Free</dd></div><div class="fact"><dt>License</dt><dd>MIT, all the code is on GitHub</dd></div><div class="fact"><dt>Version</dt><dd>1.1.1</dd></div><div class="fact"><dt>Download</dt><dd>6.6 MB</dd></div><div class="fact"><dt>Telemetry</dt><dd>None</dd></div><div class="fact"><dt>Account</dt><dd>None. It uses your Claude login</dd></div><div class="fact"><dt>Shortcut</dt><dd>Ctrl+K searches everything</dd></div></dl></div>
+    <div><h3>The app</h3><dl><div class="fact"><dt>Price</dt><dd>Free</dd></div><div class="fact"><dt>License</dt><dd>MIT, all the code is on GitHub</dd></div><div class="fact"><dt>Version</dt><dd>1.2.0</dd></div><div class="fact"><dt>Download</dt><dd>6.8 MB</dd></div><div class="fact"><dt>Telemetry</dt><dd>None</dd></div><div class="fact"><dt>Account</dt><dd>None of its own. It uses your Claude login</dd></div><div class="fact"><dt>Shortcut</dt><dd>Ctrl+K searches everything</dd></div></dl></div>
     <div><h3>Where it runs</h3><dl><div class="fact"><dt>Windows on Intel or AMD</dt><dd>Yes</dd></div><div class="fact"><dt>Windows on Snapdragon</dt><dd>Has its own installer</dd></div><div class="fact"><dt>Phone</dt><dd>In the browser. Not tried on a real phone yet</dd></div><div class="fact"><dt>Mac and Linux</dt><dd>Nobody has run it there yet</dd></div></dl></div>
     <div><h3>On your computer</h3><dl><div class="fact"><dt>Your data</dt><dd>A MyHQ folder in your home folder</dd></div><div class="fact"><dt>If you uninstall</dt><dd>Your data stays</dd></div><div class="fact"><dt>Local server</dt><dd>This computer only, and it needs a key</dd></div><div class="fact"><dt>Signed installer</dt><dd>No, so Windows will warn you</dd></div><div class="fact"><dt>Dictation</dt><dd>Optional, turned into text on your computer</dd></div></dl></div>
   </div>
@@ -181,7 +190,7 @@
     <p class="lead faq-l">It's a small app by one person that can run commands on your computer. These are the fair questions.</p>
     <div class="tiles">
 <details name="faq" data-reveal open><summary><span>What can Claude do on my computer?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>It can change files and run commands. HQ starts on Auto, where routine work runs by itself and risky actions stop. You can switch to "Ask me every time" in System.</p></div></details>
-<details name="faq" data-reveal><summary><span>Does using it cost anything?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>The app is free. Chats count toward the Claude plan you already pay for, the same as they do in the terminal. The Usage tab shows how much is left and when it resets.</p></div></details>
+<details name="faq" data-reveal><summary><span>Does using it cost anything?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>The app is free. Chats count toward the Claude plan you already pay for, the same as they do in the terminal. The Usage tab shows how much is left and when it resets. Codex and Gemini are optional and count toward their own accounts.</p></div></details>
 <details name="faq" data-reveal><summary><span>Why does Windows warn me?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>The installer isn't signed. Press More info, then Run anyway. If you'd rather not trust a file, the code and the build steps are on GitHub.</p></div></details>
 <details name="faq" data-reveal><summary><span>Is this made by Anthropic?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>No. Eddie Acosta made it, and Anthropic doesn't endorse it. It runs the Claude Code that's already on your computer.</p></div></details>
 <details name="faq" data-reveal><summary><span>What if I lose my phone?</span><i class="pm" aria-hidden="true"></i></summary><div class="ans"><p>Open System, then Phone, and press Forget next to it. It's out at once. Remove it in Tailscale too.</p></div></details>
@@ -202,7 +211,7 @@
     <div class="way" id="byhand">
       <h3>Or download it</h3>
       <p id="dl-note" role="status">Run the file. When Windows says it protected your PC, press More info, then Run anyway. You also need <a href="https://code.claude.com/docs">Claude Code</a>, signed in.</p>
-      <div class="dls"><a class="button" data-arch="x64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.1/My-HQ_1.1.1_x64-setup.exe"><span>Most computers</span></a><a class="button" data-arch="arm64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.1.1/My-HQ_1.1.1_arm64-setup.exe"><span>Snapdragon</span></a></div>
+      <div class="dls"><a class="button" data-arch="x64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.2.0/My-HQ_1.2.0_x64-setup.exe"><span>Most computers</span></a><a class="button" data-arch="arm64" href="https://github.com/GhostRider829/my-hq/releases/download/v1.2.0/My-HQ_1.2.0_arm64-setup.exe"><span>Snapdragon</span></a></div>
       <p class="small"><a href="https://github.com/GhostRider829/my-hq/releases/latest">Release notes and SHA-256</a></p>
     </div>
   </div>
