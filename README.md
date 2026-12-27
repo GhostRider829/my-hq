@@ -105,3 +105,7 @@ Exercise photos: [src/ex-img/CREDITS.md](src/ex-img/CREDITS.md) (one is CC BY-SA
 ## Website
 
 The landing page is live at https://ghostrider829.github.io/my-hq/ and lives in `site/` (plain HTML, no build step). Preview, test and publish steps: [docs/website/PUBLISHING.md](docs/website/PUBLISHING.md).
+
+## Made by
+
+[Eddie Acosta](https://github.com/GhostRider829) and [Sergio](https://github.com/sergiomurtinhod-ai).
